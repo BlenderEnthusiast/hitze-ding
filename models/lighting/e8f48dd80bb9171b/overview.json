@@ -1,0 +1,96 @@
+{
+  "version": 2,
+  "sourceBase": "models/lighting/e8f48dd80bb9171b/",
+  "shared": {
+    "version": 1,
+    "bytes": 361368,
+    "transferBytes": 346579,
+    "transport": "gzip",
+    "files": [
+      "overview-661b70ce8a902a5f.glb.gz"
+    ],
+    "uv": 8,
+    "maps": {
+      "campus": "overview-e21a377e62a96ef6.png"
+    },
+    "lighting": "baked",
+    "bakedPages": 1,
+    "compression": "meshopt",
+    "sourceBase": "models/lighting/e8f48dd80bb9171b/",
+    "sourceTriangles": 7030,
+    "triangles": 7030
+  },
+  "levels": {
+    "low": {
+      "version": 1,
+      "bytes": 9880400,
+      "transferBytes": 8224686,
+      "transport": "gzip",
+      "files": [
+        "overview-484f91a3be87c1a1.glb.gz"
+      ],
+      "uv": 8,
+      "maps": {
+        "campus": "overview-2b0602f98ae6ecd1.png"
+      },
+      "lighting": "baked",
+      "bakedPages": 64,
+      "compression": "meshopt",
+      "sourceBase": "models/lighting/e8f48dd80bb9171b/",
+      "sourceTriangles": 4573001,
+      "triangles": 356392
+    },
+    "medium": {
+      "version": 1,
+      "bytes": 113156188,
+      "transferBytes": 84206023,
+      "transport": "gzip",
+      "files": [
+        "overview-3eccd103ce1d8fea.glb.gz"
+      ],
+      "uv": 8,
+      "maps": {
+        "campus": "overview-11749e6f9a132da1.png"
+      },
+      "lighting": "baked",
+      "bakedPages": 65,
+      "compression": "meshopt",
+      "sourceBase": "models/lighting/e8f48dd80bb9171b/",
+      "sourceTriangles": 4573001,
+      "triangles": 3677238
+    },
+    "high": {
+      "version": 1,
+      "bytes": 115723128,
+      "transferBytes": 86256757,
+      "transport": "gzip",
+      "files": [
+        "overview-93be7d3a3fc615a9.glb.gz"
+      ],
+      "uv": 8,
+      "maps": {
+        "campus": "overview-11749e6f9a132da1.png"
+      },
+      "lighting": "baked",
+      "bakedPages": 65,
+      "compression": "meshopt",
+      "sourceBase": "models/lighting/e8f48dd80bb9171b/",
+      "sourceTriangles": 4573001,
+      "triangles": 3767751
+    }
+  },
+  "campusMaps": {
+    "floor-000/campus.png": "overview-light-568ba9c1b16ed005.webp",
+    "floor-001/campus.png": "overview-light-476fe399ef221255.webp",
+    "floor-002/campus.png": "overview-light-8423193b82aeacf7.webp",
+    "floor-003/campus.png": "overview-light-78df7fd0e8005cb5.webp",
+    "floor-004/campus.png": "overview-light-297ddf7c03832ccb.webp",
+    "floor-005/campus.png": "overview-light-10e902b82c4d5cd0.webp",
+    "floor-006/campus.png": "overview-light-e77b9b146b982c8b.webp",
+    "floor-007/campus.png": "overview-light-f03a6fc68b2c805d.webp",
+    "floor-008/campus.png": "overview-light-26a70b2734330185.webp",
+    "floor-009/campus.png": "overview-light-e9e863906bd356e4.webp",
+    "floor-010/campus.png": "overview-light-a5bbeac157b1c040.webp",
+    "floor-011/campus.png": "overview-light-a34934d070579687.webp"
+  }
+}

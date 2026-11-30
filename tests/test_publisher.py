@@ -15,11 +15,11 @@ class PublisherTests(unittest.TestCase):
     def setUp(self):
         self.sensors = p.registry(ROOT/'data/sensors.json')
         self.now = datetime(2026,11,9,12,0,tzinfo=timezone.utc)
-        self.row = {'sensor_id':'ENV-001','online':True,'received_at':p.iso(self.now),'temperature':22.5,'humidity':46.2}
+        self.row = {'sensor_id':self.sensors[0]['id'],'online':True,'received_at':p.iso(self.now),'temperature':22.5,'humidity':46.2}
 
     def test_complete_snapshot_and_stale_input(self):
         values = p.normalize({'sensors':[self.row]},self.sensors,self.now,900)
-        self.assertEqual(len(values),8)
+        self.assertEqual(len(values),len(self.sensors))
         self.assertTrue(values[0]['online'])
         self.assertTrue(all(v['temperature'] is None and not v['online'] for v in values[1:]))
         values = p.normalize({'sensors':[self.row]},self.sensors,self.now+timedelta(seconds=901),900)
@@ -60,7 +60,7 @@ class PublisherTests(unittest.TestCase):
             self.assertEqual(doc['source'],'simulated')
             self.assertTrue(doc['history']['months'])
             archive = json.loads((Path(temp)/'data/history/simulated/2026-11.json').read_text())
-            self.assertGreater(len(archive['sensors']['ENV-001']),65)
+            self.assertGreater(len(archive['sensors'][self.row['sensor_id']]),65)
             self.assertEqual(archive['source'],'simulated')
 
     def test_atomic_git_commit_retries_without_force_push(self):

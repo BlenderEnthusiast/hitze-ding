@@ -163,8 +163,40 @@ function declareExtraUvs(shader, last) {
   shader.vertexShader = declarations.join('\n') + '\n' + shader.vertexShader;
 }
 
+// Old landscape exports sometimes contain an empty bake, or daylight UVs
+// outside the image. Ignore unused black space between valid UV islands.
+function landscapeMapIsLit(root, texture, channel) {
+  const image = texture.image;
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1, 256 / Math.max(image.width, image.height));
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const ctx = canvas.getContext('2d', {willReadFrequently: true});
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const attribute = channel === 8 ? '_stratum_daylight' : channel > 3 ? 'texcoord_' + channel :
+    (channel === 0 ? 'uv' : 'uv' + channel);
+  let samples = 0, lit = 0;
+  root.traverse(obj => {
+    const uv = obj.geometry?.getAttribute(attribute);
+    if (!uv) return;
+    const step = Math.max(1, Math.ceil(uv.count / 256));
+    for (let i = 0; i < uv.count; i += step) {
+      samples++;
+      const u = uv.getX(i), v = uv.getY(i);
+      if (!(u >= -1e-5 && u <= 1.00001 && v >= -1e-5 && v <= 1.00001)) continue;
+      const x = Math.min(canvas.width - 1, Math.max(0, Math.floor(u * canvas.width)));
+      const y = Math.min(canvas.height - 1, Math.max(0, Math.floor(v * canvas.height)));
+      const pixel = (y * canvas.width + x) * 4;
+      if (Math.max(pixels[pixel], pixels[pixel + 1], pixels[pixel + 2]) >= 20) lit++;
+    }
+  });
+  return lit > samples * 0.05;
+}
+
 export class SurfaceDaylight {
-  constructor(root, spec, index, textureLoader, redraw) {
+  constructor(root, spec, index, textureLoader, redraw, landscape = false) {
+    this.landscapeRoot = landscape ? root : null;
     this.materials = new Set();
     root.traverse(obj => {
       for (const m of [].concat(obj.material || [])) {
@@ -182,7 +214,8 @@ export class SurfaceDaylight {
 
   async show(mode) {
     if (this.closed || !this.materials.size) return;
-    const original = this.spec.maps[mode];
+    const original = this.spec.maps?.[mode];
+    if (!original) return;
     const file = (mode === 'campus' && this.index.overview?.campusMaps?.[original]) || original;
     this.wanted = file;
     if (file === this.applied) return;
@@ -190,6 +223,13 @@ export class SurfaceDaylight {
       const load = name => this.loader.loadAsync(new URL(name, this.index.base).href);
       const image = file === original ? load(file) : load(file).catch(() => load(original));
       const pending = image.then(t => {
+        if (this.closed) { t.dispose(); return null; }
+        if (this.landscapeRoot && !this.spec.compression) {
+          let usable;
+          try { usable = landscapeMapIsLit(this.landscapeRoot, t, this.spec.uv); }
+          catch (error) { t.dispose(); throw error; }
+          if (!usable) { t.dispose(); return null; }
+        }
         t.flipY = false;
         t.colorSpace = THREE.SRGBColorSpace;
         t.channel = this.spec.uv;
@@ -198,10 +238,13 @@ export class SurfaceDaylight {
           t.generateMipmaps = false;
           t.minFilter = THREE.LinearFilter;
         }
-        if (this.closed) t.dispose();
-        else this.resident.add(t);
+        this.resident.add(t);
         return t;
       }).catch(error => {
+        if (this.landscapeRoot) {
+          console.warn('Using scene lighting for landscape:', file, error.message);
+          return null;
+        }
         this.textures.delete(file);
         throw error;
       });
@@ -209,6 +252,7 @@ export class SurfaceDaylight {
     }
     const texture = await this.textures.get(file);
     if (this.closed || this.wanted !== file || this.applied === file) return;
+    if (!texture) { this.applied = file; return; }
     for (const m of this.materials) {
       if (!m.lightMap) {
         const sky = this.index.skyTexture;
@@ -239,5 +283,6 @@ export class SurfaceDaylight {
     this.resident.clear();
     this.textures.clear();
     this.materials.clear();
+    this.landscapeRoot = null;
   }
 }

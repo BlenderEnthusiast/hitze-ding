@@ -213,11 +213,19 @@ def make_uvs(meshes, size):
     select(meshes)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    result = bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=min(0.015, 3 / size),
-                                     margin_method="FRACTION", correct_aspect=False)
+    # A fixed fraction of the atlas per island can exceed the entire image
+    # on foliage with thousands of disconnected leaf cards.
+    faces = sum(len(obj.data.polygons) for obj in meshes)
+    margin = min(0.015, 3 / size, 0.1 / math.sqrt(max(1, faces)))
+    result = bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=margin,
+                                     margin_method="FRACTION", scale_to_bounds=True, correct_aspect=False)
     bpy.ops.object.mode_set(mode="OBJECT")
     if result != {"FINISHED"}:
         raise ValueError("Blender could not unwrap the daylight UV layer")
+    for obj in meshes:
+        coords = read_uvs(obj.data.uv_layers[UV_NAME])
+        if not np.isfinite(coords).all() or coords.min() < -1e-5 or coords.max() > 1.00001:
+            raise ValueError(f"{obj.name}: daylight UVs extend outside the lightmap after packing")
     if channel == MAX_BLENDER_UVS:
         for obj in meshes:
             mesh = obj.data
@@ -661,11 +669,9 @@ def main():
         package = builder / "package.json"
         if not package.is_file() or json.loads(package.read_text(encoding="utf-8")).get("stratumLandscapeSchema") != 2:
             raise RuntimeError("Lighting was baked. Install the matching Stratum website update and run Optimize-Campus.cmd.")
-        node, npm = shutil.which("node"), shutil.which("npm")
-        if not node or not npm:
+        node = shutil.which("node")
+        if not node:
             raise RuntimeError("Lighting was baked. Install Node.js 22 LTS and run Optimize-Campus.cmd to build landscape levels.")
-        if not (builder / "node_modules/sharp/package.json").is_file():
-            subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=builder, check=True)
         subprocess.run([node, str(builder / "build.mjs"), str(args.root.resolve())], check=True)
     print(f"Ready: {models / 'lighting.json'} and {destination}", flush=True)
 

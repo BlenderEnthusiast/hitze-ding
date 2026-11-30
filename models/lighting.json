@@ -210,10 +210,11 @@
   "exteriors": {},
   "surroundings": [
     {
-      "uv": 2,
-      "bytes": 14060692,
+      "uv": 4,
+      "bytes": 19063320,
       "files": [
-        "surroundings-000/model.glb"
+        "surroundings-000/mesh-000.bin",
+        "surroundings-000/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-000/campus.png"
@@ -243,10 +244,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14842228,
+      "uv": 4,
+      "bytes": 20067908,
       "files": [
-        "surroundings-003/model.glb"
+        "surroundings-003/mesh-000.bin",
+        "surroundings-003/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-003/campus.png"
@@ -265,10 +267,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14317284,
+      "uv": 4,
+      "bytes": 19440068,
       "files": [
-        "surroundings-005/model.glb"
+        "surroundings-005/mesh-000.bin",
+        "surroundings-005/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-005/campus.png"
@@ -276,10 +279,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14583908,
+      "uv": 4,
+      "bytes": 19876972,
       "files": [
-        "surroundings-006/model.glb"
+        "surroundings-006/mesh-000.bin",
+        "surroundings-006/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-006/campus.png"
@@ -287,8 +291,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 11970044,
+      "uv": 4,
+      "bytes": 16639320,
       "files": [
         "surroundings-007/model.glb"
       ],
@@ -298,10 +302,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14582804,
+      "uv": 4,
+      "bytes": 19862860,
       "files": [
-        "surroundings-008/model.glb"
+        "surroundings-008/mesh-000.bin",
+        "surroundings-008/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-008/campus.png"
@@ -320,8 +325,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 8332948,
+      "uv": 4,
+      "bytes": 11870524,
       "files": [
         "surroundings-010/model.glb"
       ],
@@ -331,10 +336,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 15104540,
+      "uv": 4,
+      "bytes": 20563268,
       "files": [
-        "surroundings-011/model.glb"
+        "surroundings-011/mesh-000.bin",
+        "surroundings-011/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-011/campus.png"
@@ -375,10 +381,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14843580,
+      "uv": 4,
+      "bytes": 20096792,
       "files": [
-        "surroundings-015/model.glb"
+        "surroundings-015/mesh-000.bin",
+        "surroundings-015/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-015/campus.png"
@@ -397,10 +404,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 13799292,
+      "uv": 4,
+      "bytes": 19075764,
       "files": [
-        "surroundings-017/model.glb"
+        "surroundings-017/mesh-000.bin",
+        "surroundings-017/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-017/campus.png"
@@ -419,10 +427,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14713948,
+      "uv": 4,
+      "bytes": 20048120,
       "files": [
-        "surroundings-019/model.glb"
+        "surroundings-019/mesh-000.bin",
+        "surroundings-019/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-019/campus.png"
@@ -430,10 +439,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14196312,
+      "uv": 4,
+      "bytes": 19875520,
       "files": [
-        "surroundings-020/model.glb"
+        "surroundings-020/mesh-000.bin",
+        "surroundings-020/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-020/campus.png"
@@ -441,10 +451,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 13794932,
+      "uv": 4,
+      "bytes": 18759836,
       "files": [
-        "surroundings-021/model.glb"
+        "surroundings-021/mesh-000.bin",
+        "surroundings-021/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-021/campus.png"
@@ -463,10 +474,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14583428,
+      "uv": 4,
+      "bytes": 19811692,
       "files": [
-        "surroundings-023/model.glb"
+        "surroundings-023/mesh-000.bin",
+        "surroundings-023/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-023/campus.png"
@@ -474,10 +486,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 13792524,
+      "uv": 4,
+      "bytes": 18985320,
       "files": [
-        "surroundings-024/model.glb"
+        "surroundings-024/mesh-000.bin",
+        "surroundings-024/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-024/campus.png"
@@ -485,8 +498,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 10029376,
+      "uv": 4,
+      "bytes": 14209128,
       "files": [
         "surroundings-025/model.glb"
       ],
@@ -496,10 +509,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 12125432,
+      "uv": 4,
+      "bytes": 16796380,
       "files": [
-        "surroundings-026/model.glb"
+        "surroundings-026/mesh-000.bin",
+        "surroundings-026/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-026/campus.png"
@@ -518,8 +532,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 8332084,
+      "uv": 4,
+      "bytes": 11843064,
       "files": [
         "surroundings-028/model.glb"
       ],
@@ -529,10 +543,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 12389508,
+      "uv": 4,
+      "bytes": 17021588,
       "files": [
-        "surroundings-029/model.glb"
+        "surroundings-029/mesh-000.bin",
+        "surroundings-029/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-029/campus.png"
@@ -551,8 +566,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 8330736,
+      "uv": 4,
+      "bytes": 12350636,
       "files": [
         "surroundings-031/model.glb"
       ],
@@ -562,10 +577,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 12654468,
+      "uv": 4,
+      "bytes": 17892876,
       "files": [
-        "surroundings-032/model.glb"
+        "surroundings-032/mesh-000.bin",
+        "surroundings-032/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-032/campus.png"
@@ -595,10 +611,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 12652780,
+      "uv": 4,
+      "bytes": 17829780,
       "files": [
-        "surroundings-035/model.glb"
+        "surroundings-035/mesh-000.bin",
+        "surroundings-035/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-035/campus.png"
@@ -639,10 +656,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14718572,
+      "uv": 4,
+      "bytes": 19818716,
       "files": [
-        "surroundings-039/model.glb"
+        "surroundings-039/mesh-000.bin",
+        "surroundings-039/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-039/campus.png"
@@ -650,8 +668,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 4433956,
+      "uv": 4,
+      "bytes": 6971208,
       "files": [
         "surroundings-040/model.glb"
       ],
@@ -661,10 +679,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 13795224,
+      "uv": 4,
+      "bytes": 19346244,
       "files": [
-        "surroundings-041/model.glb"
+        "surroundings-041/mesh-000.bin",
+        "surroundings-041/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-041/campus.png"
@@ -672,10 +691,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 13183680,
+      "uv": 4,
+      "bytes": 18445432,
       "files": [
-        "surroundings-042/model.glb"
+        "surroundings-042/mesh-000.bin",
+        "surroundings-042/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-042/campus.png"
@@ -716,10 +736,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14845784,
+      "uv": 4,
+      "bytes": 20107504,
       "files": [
-        "surroundings-046/model.glb"
+        "surroundings-046/mesh-000.bin",
+        "surroundings-046/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-046/campus.png"
@@ -727,8 +748,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 8332128,
+      "uv": 4,
+      "bytes": 11974952,
       "files": [
         "surroundings-047/model.glb"
       ],
@@ -738,10 +759,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14321856,
+      "uv": 4,
+      "bytes": 19699528,
       "files": [
-        "surroundings-048/model.glb"
+        "surroundings-048/mesh-000.bin",
+        "surroundings-048/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-048/campus.png"
@@ -760,10 +782,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 13175516,
+      "uv": 4,
+      "bytes": 18462988,
       "files": [
-        "surroundings-050/model.glb"
+        "surroundings-050/mesh-000.bin",
+        "surroundings-050/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-050/campus.png"
@@ -804,10 +827,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 13795556,
+      "uv": 4,
+      "bytes": 18583060,
       "files": [
-        "surroundings-054/model.glb"
+        "surroundings-054/mesh-000.bin",
+        "surroundings-054/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-054/campus.png"
@@ -826,10 +850,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 14847276,
+      "uv": 4,
+      "bytes": 20159084,
       "files": [
-        "surroundings-056/model.glb"
+        "surroundings-056/mesh-000.bin",
+        "surroundings-056/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-056/campus.png"
@@ -837,8 +862,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 15370204,
+      "uv": 4,
+      "bytes": 15936732,
       "files": [
         "surroundings-057/model.glb"
       ],
@@ -849,7 +874,7 @@
     },
     {
       "uv": 2,
-      "bytes": 12096128,
+      "bytes": 12098328,
       "files": [
         "surroundings-058/model.glb"
       ],
@@ -860,7 +885,7 @@
     },
     {
       "uv": 2,
-      "bytes": 15114572,
+      "bytes": 4433956,
       "files": [
         "surroundings-059/model.glb"
       ],
@@ -870,10 +895,11 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 11869424,
+      "uv": 4,
+      "bytes": 20568308,
       "files": [
-        "surroundings-060/model.glb"
+        "surroundings-060/mesh-000.bin",
+        "surroundings-060/mesh-001.bin"
       ],
       "maps": {
         "campus": "surroundings-060/campus.png"
@@ -881,8 +907,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 12098672,
+      "uv": 4,
+      "bytes": 16215024,
       "files": [
         "surroundings-061/model.glb"
       ],
@@ -893,7 +919,7 @@
     },
     {
       "uv": 2,
-      "bytes": 15373616,
+      "bytes": 12098672,
       "files": [
         "surroundings-062/model.glb"
       ],
@@ -903,8 +929,8 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 2,
-      "bytes": 11969712,
+      "uv": 4,
+      "bytes": 15934708,
       "files": [
         "surroundings-063/model.glb"
       ],
@@ -914,47 +940,68 @@
       "landscapeClass": "adaptive"
     },
     {
-      "uv": 4,
-      "bytes": 510856468,
+      "uv": 2,
+      "bytes": 12098096,
       "files": [
-        "surroundings-064/mesh-000.bin",
-        "surroundings-064/mesh-001.bin",
-        "surroundings-064/mesh-002.bin",
-        "surroundings-064/mesh-003.bin",
-        "surroundings-064/mesh-004.bin",
-        "surroundings-064/mesh-005.bin",
-        "surroundings-064/mesh-006.bin",
-        "surroundings-064/mesh-007.bin",
-        "surroundings-064/mesh-008.bin",
-        "surroundings-064/mesh-009.bin",
-        "surroundings-064/mesh-010.bin",
-        "surroundings-064/mesh-011.bin",
-        "surroundings-064/mesh-012.bin",
-        "surroundings-064/mesh-013.bin",
-        "surroundings-064/mesh-014.bin",
-        "surroundings-064/mesh-015.bin",
-        "surroundings-064/mesh-016.bin",
-        "surroundings-064/mesh-017.bin",
-        "surroundings-064/mesh-018.bin",
-        "surroundings-064/mesh-019.bin",
-        "surroundings-064/mesh-020.bin",
-        "surroundings-064/mesh-021.bin",
-        "surroundings-064/mesh-022.bin",
-        "surroundings-064/mesh-023.bin",
-        "surroundings-064/mesh-024.bin",
-        "surroundings-064/mesh-025.bin",
-        "surroundings-064/mesh-026.bin",
-        "surroundings-064/mesh-027.bin",
-        "surroundings-064/mesh-028.bin",
-        "surroundings-064/mesh-029.bin",
-        "surroundings-064/mesh-030.bin"
+        "surroundings-064/model.glb"
       ],
       "maps": {
         "campus": "surroundings-064/campus.png"
+      },
+      "landscapeClass": "adaptive"
+    },
+    {
+      "uv": 4,
+      "bytes": 6810284,
+      "files": [
+        "surroundings-065/model.glb"
+      ],
+      "maps": {
+        "campus": "surroundings-065/campus.png"
+      },
+      "landscapeClass": "adaptive"
+    },
+    {
+      "uv": 1,
+      "bytes": 497828332,
+      "files": [
+        "surroundings-066/mesh-000.bin",
+        "surroundings-066/mesh-001.bin",
+        "surroundings-066/mesh-002.bin",
+        "surroundings-066/mesh-003.bin",
+        "surroundings-066/mesh-004.bin",
+        "surroundings-066/mesh-005.bin",
+        "surroundings-066/mesh-006.bin",
+        "surroundings-066/mesh-007.bin",
+        "surroundings-066/mesh-008.bin",
+        "surroundings-066/mesh-009.bin",
+        "surroundings-066/mesh-010.bin",
+        "surroundings-066/mesh-011.bin",
+        "surroundings-066/mesh-012.bin",
+        "surroundings-066/mesh-013.bin",
+        "surroundings-066/mesh-014.bin",
+        "surroundings-066/mesh-015.bin",
+        "surroundings-066/mesh-016.bin",
+        "surroundings-066/mesh-017.bin",
+        "surroundings-066/mesh-018.bin",
+        "surroundings-066/mesh-019.bin",
+        "surroundings-066/mesh-020.bin",
+        "surroundings-066/mesh-021.bin",
+        "surroundings-066/mesh-022.bin",
+        "surroundings-066/mesh-023.bin",
+        "surroundings-066/mesh-024.bin",
+        "surroundings-066/mesh-025.bin",
+        "surroundings-066/mesh-026.bin",
+        "surroundings-066/mesh-027.bin",
+        "surroundings-066/mesh-028.bin",
+        "surroundings-066/mesh-029.bin"
+      ],
+      "maps": {
+        "campus": "surroundings-066/campus.png"
       },
       "landscapeClass": "protected"
     }
   ],
   "sky": "sky.png",
-  "base": "models/lighting/2cb4826e838d73e5/"
+  "base": "models/lighting/e8f48dd80bb9171b/"
 }

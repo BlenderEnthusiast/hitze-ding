@@ -1,10 +1,14 @@
-# Stratum — GitHub Pages edition
+# Stratum campus monitor
 
-The building monitor runs directly from a GitHub repository. It includes the previous Atlas and Orion sample GLBs, the fixed Blender sensor positions, a resizable 3D workspace, a day/week/month/year timeline, temperature and humidity graphs, and wall-aware floor maps.
+This copy starts with five buildings, 12 visible floors and 161 registered sensors. The 3D viewer, temperature and humidity maps, timeline, and Raspberry Pi publisher are included.
 
-All eight sensors start **offline**. No made-up reading is presented as a real observation.
+## Re-export your landscape
 
-There is no npm install, build step, paid backend, or running web server to maintain. Python is needed only for the sender and for preparing your own fixed models.
+1. Extract the entire folder to a fresh location. In Blender, choose **Preferences → Get Extensions → Install from Disk** and select `tools/blender/Stratum-Campus-Exporter-1.1.1.zip` from this folder.
+2. Open your own campus `.blend`. In the **Stratum** panel, set **Export folder** to this `hitze-ding` folder, the one containing `index.html`.
+3. Mark terrain and paths **Landscape → Keep geometry** and trees and bushes **Adaptive detail**. Use **Export + Bake Lighting**. The exporter runs the optimizer automatically. The first run with a landscape downloads its dependencies through npm. Install Node.js 22 LTS or newer on the export computer.
+
+To preview the site locally, run `py -m http.server 8000` in the project folder and open `http://localhost:8000/`.
 
 ## 1. Put these files in your repository
 
@@ -29,7 +33,7 @@ The default data branch is **sensor-data**. Keep Pages publishing from **main**.
 
 Open the website and change **Repository feed → Local demo** in the top right.
 
-This generates realistic, time-dependent values and one year of history in the browser. Select **Atlas → Floor 1**, then click a sensor or its inspector row. Choose **Temperature map** or **Humidity map** to see the floor overlay. ENV-004 simulates a warmer room. ENV-008 has intermittent outages.
+This generates realistic, time-dependent values and one year of history in the browser. Select **A → Erdgeschoss**, then click a sensor or its inspector row. Choose **Temperature map** or **Humidity map** to see the floor overlay.
 
 The local demo does **not** send anything to GitHub. Use the following sender to test the actual repository-to-website path.
 

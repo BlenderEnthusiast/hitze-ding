@@ -167,12 +167,12 @@ export class Viewer {
       key==='daylight'||(key==='surroundings'?daylightMode(this.scope)==='campus':this.geometryWanted(key)));
     this.status(warnings.map(([,message])=>message).join(' · '),warnings.length>0);
   }
-  async bakedRoot(spec,signal,mode) {
+  async bakedRoot(spec,signal,mode,landscape=false) {
     const root=await loadBakedScene(this.loader,spec,this.daylight.base,signal);
     try {
       signal.throwIfAborted();
       if(spec.lighting==='scene')return root;
-      const surface=new SurfaceDaylight(root,spec,this.daylight,this.lightTextureLoader,()=>{this.dirty=true;});
+      const surface=new SurfaceDaylight(root,spec,this.daylight,this.lightTextureLoader,()=>{this.dirty=true;},landscape);
       root.userData.daylight=surface;
       // The user may change floors while the original atlas is downloading.
       let wanted;
@@ -215,7 +215,7 @@ export class Viewer {
         this.status(overview ? 'Loading campus landscape…' : `Loading campus surroundings (${i+1}/${pages.length})…`);
         let tile;
         for(const spec of options) {
-          try {tile=await this.bakedRoot(spec,request.signal,()=>'campus');break;}
+          try {tile=await this.bakedRoot(spec,request.signal,()=>'campus',true);break;}
           catch(error) {if(request.signal.aborted||spec===options.at(-1))throw error;}
         }
         if(request.signal.aborted||daylightMode(this.scope)!=='campus'){dispose(tile);return;}
@@ -224,9 +224,7 @@ export class Viewer {
       if(overview)group.userData.overviewReady=true;
     } catch(error) {
       if(!request.signal.aborted) {
-        if(overview?.candidates) {
-          this.warnGeometry('surroundings','Could not load the campus landscape: '+error.message);
-        } else if(overview) {
+        if(overview) {
           this.scene.remove(group);dispose(group);this.landscape=null;
           this.daylight.overview=null;
           console.warn('Compact campus unavailable, loading original surroundings:',error);

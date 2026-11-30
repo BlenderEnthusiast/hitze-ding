@@ -1,13 +1,8 @@
 # Device-specific campus landscapes
 
-Install the matching Blender exporter and copy the website update into the root of the existing Stratum project. In Blender, mark the landscape parent **Keep geometry** and its trees and bushes **Adaptive detail**. Existing Landscape assignments protect geometry on the next export. Old, already published overviews continue using their existing model until you re-export and bake.
+Extract the complete project into a fresh folder. Install the ZIP under `tools/blender/` through Blender’s **Install from Disk**. Open your own campus scene and set **Export folder** to the extracted folder containing `index.html`. Mark the terrain and paths **Keep geometry** and tree or bush collections **Adaptive detail**. Click **Export + Bake Lighting**. A landscape-only assignment adds scenery to the existing building catalog.
 
-Choose **Export + Bake Lighting**. Install Node.js 22 LTS or newer on the export computer for the optimizer. The Windows bake launcher also runs the optimizer automatically. To regenerate just the optimized files from a classified bake, run **Optimize-Campus.cmd**, or run the following from the project directory.
-
-```sh
-npm --prefix tools/campus-overview ci
-node tools/campus-overview/build.mjs
-```
+Install Node.js 22 LTS or newer on the export computer for the optimizer. Both **Export + Bake Lighting** and the Windows bake launcher run it after the lighting bake. Run **Optimize-Campus.cmd** separately only when rebuilding the detail levels from a finished bake. When the campus has no baked scenery, the command exits before loading or installing the image-processing dependencies.
 
 Protected landscape geometry retains its triangle count. It is stored once and shared across device profiles. Adaptive meshes have high, medium and low polygon budgets. Already simple geometry can have the same triangle count at multiple levels. Material-aware simplification gives alpha-cutout foliage a larger budget. The low tier can also simplify across disconnected foliage.
 

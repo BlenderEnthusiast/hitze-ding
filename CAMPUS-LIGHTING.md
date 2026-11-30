@@ -1,6 +1,6 @@
 # Campus lighting and surroundings
 
-Extract the update into your local copy of **hitze-ding**, alongside `index.html`. Allow Windows to merge the folders and replace `js/viewer.js`. The included bake covers the 12 floors in the current repository. Your own new landscape appears after you bake it with the buildings.
+The included lighting covers the 12 building floors on their own. Use the Blender exporter in `tools/blender/` to add new scenery to the campus.
 
 ## Add your Blender exports
 
@@ -33,7 +33,7 @@ The baker makes a separate UV set for lighting. Static exports can keep up to th
 
 ## Quality and speed
 
-The default bake uses 1,024 pixels per floor or exterior atlas, 2,048 per landscape atlas and 32 samples. The supplied 12-floor bake uses 48 samples. An example for a final outdoor bake with an NVIDIA GPU is
+The default bake uses 1,024 pixels per floor or exterior atlas, 512 per landscape atlas and 32 samples. The supplied 12-floor bake uses 32 samples. An example for a final outdoor bake with an NVIDIA GPU is
 
 ```powershell
 .\Bake-Campus.cmd --gpu --landscape-size 4096 --samples 64
