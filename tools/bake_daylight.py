@@ -71,7 +71,7 @@ def import_meshes(paths, ratio=1.0):
             obj.matrix_world = world[obj]
             if obj.data.users > 1:
                 obj.data = obj.data.copy()
-            if ratio < 1:
+            if ratio < 1 and obj.get("stratum_landscape_class") != "protected":
                 select([obj])
                 decimate = obj.modifiers.new("Landscape budget", "DECIMATE")
                 decimate.ratio = ratio
@@ -511,6 +511,7 @@ def options():
     parser.add_argument("--floor-size", type=int, default=1024)
     parser.add_argument("--landscape-size", type=int, default=512)
     parser.add_argument("--samples", type=int, default=32)
+    parser.add_argument("--build-lods", action="store_true", help="Build device-specific landscape assets after baking")
     parser.add_argument("--gpu", action="store_true", help="Use an available Cycles GPU for the bake")
     parser.add_argument("--landscape-ratio", type=float, default=1, help="Optional triangle proportion, e.g. 0.5")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
@@ -568,13 +569,21 @@ def build(args, stage):
             raise ValueError(f"Expected a glTF 2.0 .glb or .gltf scene: {path}")
         objects = import_meshes([path], args.landscape_ratio)
         result["surroundings"] = []
-        print("Preparing landscape sections", flush=True)
-        for i, page in enumerate(landscape_pages(objects)):
-            unit = {"name": f"Surroundings {i + 1}", "directory": f"surroundings-{i:03d}",
-                    "size": args.landscape_size, "objects": page}
-            unit["asset"] = write_geometry(unit, stage)
-            result["surroundings"].append(unit["asset"])
-            all_units.append(unit)
+        by_class = defaultdict(list)
+        for obj in objects:
+            label = obj.get("stratum_landscape_class", "legacy")
+            if label not in {"protected", "adaptive", "legacy"}:
+                raise ValueError(f"Unknown landscape class {label!r} on {obj.name}")
+            by_class[label].append(obj)
+        for label, members in sorted(by_class.items()):
+            for page in landscape_pages(members):
+                i = len(result["surroundings"])
+                unit = {"name": f"Surroundings {i + 1}", "directory": f"surroundings-{i:03d}",
+                        "size": args.landscape_size, "objects": page}
+                unit["asset"] = write_geometry(unit, stage)
+                unit["asset"]["landscapeClass"] = label
+                result["surroundings"].append(unit["asset"])
+                all_units.append(unit)
     if not all_units:
         raise ValueError("No campus geometry found.")
     setup_daylight(args.samples, args.gpu)
@@ -625,6 +634,7 @@ def main():
         stage.mkdir()
         index = build(args, stage)
         digest = hashlib.sha256()
+        digest.update(json.dumps([p.get("landscapeClass") for p in index["surroundings"] or []]).encode())
         for file in sorted(stage.rglob("*")):
             if file.is_file():
                 digest.update(file.relative_to(stage).as_posix().encode() + b"\0")
@@ -639,6 +649,24 @@ def main():
         manifest = temp / "lighting.json"
         manifest.write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
         os.replace(manifest, models / "lighting.json")
+    if args.build_lods and index["surroundings"]:
+        import shutil
+        import subprocess
+        builder = args.root.resolve() / "tools/campus-overview"
+        bundled = Path(__file__).resolve().parent / "campus-overview"
+        if not builder.exists() and bundled.is_dir() and bundled != builder:
+            # Standalone exports install dependencies in their output project.
+            builder.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(bundled, builder, ignore=shutil.ignore_patterns("node_modules"))
+        package = builder / "package.json"
+        if not package.is_file() or json.loads(package.read_text(encoding="utf-8")).get("stratumLandscapeSchema") != 2:
+            raise RuntimeError("Lighting was baked. Install the matching Stratum website update and run Optimize-Campus.cmd.")
+        node, npm = shutil.which("node"), shutil.which("npm")
+        if not node or not npm:
+            raise RuntimeError("Lighting was baked. Install Node.js 22 LTS and run Optimize-Campus.cmd to build landscape levels.")
+        if not (builder / "node_modules/sharp/package.json").is_file():
+            subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=builder, check=True)
+        subprocess.run([node, str(builder / "build.mjs"), str(args.root.resolve())], check=True)
     print(f"Ready: {models / 'lighting.json'} and {destination}", flush=True)
 
 

@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three/three.module.js';
 import {OrbitControls} from '../vendor/three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from '../vendor/three/addons/loaders/GLTFLoader.js';
 import {ROOT} from './data.js';
-import {daylightMode,readDaylight,loadReflectionSky,loadBakedScene,SurfaceDaylight} from './daylight.js';
+import {daylightMode,deviceLandscapeTier,readDaylight,loadReflectionSky,loadBakedScene,SurfaceDaylight} from './daylight.js';
 import {ramp} from './field.js';
 import {FloorOverlays,legend} from './overlays.js';
 import {CAMERA_DURATION_MS,WHEEL_SENSITIVITY,easeInOut,dampZoom,wheelPixels,reducedMotion} from './motion.js';
@@ -64,7 +64,7 @@ export class Viewer {
     this.lightTextureLoader=new THREE.TextureLoader();
     this.floorRequests=new Map();this.geometryWarnings=new Map();
     this.daylightReady=false;
-    readDaylight(ROOT).then(async index=>{
+    readDaylight(ROOT,deviceLandscapeTier(context,navigator)).then(async index=>{
       this.daylight=index;
       if(index?.sky) {
         try {index.skyTexture=await loadReflectionSky(index,this.lightTextureLoader);}
@@ -194,7 +194,11 @@ export class Viewer {
   }
   async loadSurroundings() {
     const overview=this.daylight?.overview;
-    const pages=overview ? [overview] : this.daylight?.surroundings;
+    // Each entry is one part, with ordered recovery options. Successful loads
+    // fetch the protected part once and exactly one adaptive tier.
+    const pages=overview?.candidates
+      ? [overview.shared ? [overview.shared] : [],overview.candidates].filter(options=>options.length)
+      : (overview ? [overview] : this.daylight?.surroundings)?.map(spec=>[spec]);
     if(!pages?.length||daylightMode(this.scope)!=='campus'||
        this.geometryWarnings.has('surroundings'))return;
     if(this.landscape) {
@@ -207,16 +211,22 @@ export class Viewer {
     const request=new AbortController();this.landscapeRequest=request;
     const group=new THREE.Group();this.landscape=group;this.scene.add(group);
     try {
-      for(const [i,spec] of pages.entries()) {
+      for(const [i,options] of pages.entries()) {
         this.status(overview ? 'Loading campus landscape…' : `Loading campus surroundings (${i+1}/${pages.length})…`);
-        const tile=await this.bakedRoot(spec,request.signal,()=>'campus');
+        let tile;
+        for(const spec of options) {
+          try {tile=await this.bakedRoot(spec,request.signal,()=>'campus');break;}
+          catch(error) {if(request.signal.aborted||spec===options.at(-1))throw error;}
+        }
         if(request.signal.aborted||daylightMode(this.scope)!=='campus'){dispose(tile);return;}
         group.add(tile);tile.updateMatrixWorld(true);this.dirty=true;
       }
       if(overview)group.userData.overviewReady=true;
     } catch(error) {
       if(!request.signal.aborted) {
-        if(overview) {
+        if(overview?.candidates) {
+          this.warnGeometry('surroundings','Could not load the campus landscape: '+error.message);
+        } else if(overview) {
           this.scene.remove(group);dispose(group);this.landscape=null;
           this.daylight.overview=null;
           console.warn('Compact campus unavailable, loading original surroundings:',error);

@@ -5,7 +5,32 @@ export function daylightMode(scope) {
   return scope.building ? 'building' : 'campus';
 }
 
-export async function readDaylight(root) {
+export function landscapeTier({memory, cores, renderer = '', textureSize, saveData} = {}) {
+  if (saveData || /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(renderer) ||
+      (memory > 0 && memory <= 4) || (cores > 0 && cores <= 4) ||
+      (textureSize > 0 && textureSize <= 4096)) return 'low';
+  const powerfulGPU = /GeForce RTX|GeForce GTX 10[678]0|GeForce GTX 16[56]0|Radeon(?:\(TM\))? RX [56789]\d{3}|Apple M\d+ (?:Pro|Max|Ultra)/i.test(renderer);
+  if (powerfulGPU && (cores == null || cores >= 8) && (memory == null || memory >= 8)) return 'high';
+  return cores >= 6 || memory >= 8 || renderer && !/^(WebKit WebGL|ANGLE)$/i.test(renderer) ? 'medium' : 'low';
+}
+
+export function deviceLandscapeTier(gl, nav) {
+  const hints = {memory: nav.deviceMemory, cores: nav.hardwareConcurrency, saveData: nav.connection?.saveData};
+  try {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    hints.renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+    hints.textureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  } catch { /* Browser privacy settings may restrict GPU information. */ }
+  return landscapeTier(hints);
+}
+
+function validAsset(spec, base) {
+  return spec?.version === 1 && spec.sourceBase === base && spec.compression === 'meshopt' &&
+    spec.files?.length === 1 && (spec.lighting === 'scene' || spec.maps?.campus) &&
+    spec.bytes > 0 && spec.uv === 8;
+}
+
+export async function readDaylight(root, tier = 'low') {
   const response = await fetch(new URL('models/lighting.json', root), {cache: 'no-cache'});
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Daylight index returned HTTP ' + response.status);
@@ -20,9 +45,15 @@ export async function readDaylight(root) {
       const response = await fetch(new URL('overview.json', base), {cache: 'no-cache'});
       if (response.ok) {
         const spec = await response.json();
-        if (spec.version === 1 && spec.sourceBase === index.base && spec.compression === 'meshopt' &&
-            spec.files?.length === 1 && (spec.lighting === 'scene' || spec.maps?.campus) &&
-            spec.bytes > 0 && spec.uv === 8) overview = spec;
+        if (validAsset(spec, index.base)) overview = spec;
+        else if (spec.version === 2 && spec.sourceBase === index.base &&
+                 (!spec.shared || validAsset(spec.shared, index.base))) {
+          const order = {high: ['high', 'medium', 'low'], medium: ['medium', 'low'], low: ['low']}[tier];
+          const candidates = (order || ['low']).map(key => spec.levels?.[key]).filter(part => validAsset(part, index.base));
+          if (candidates.length || (spec.shared && !Object.keys(spec.levels || {}).length)) {
+            overview = {shared: spec.shared, candidates, campusMaps: spec.campusMaps};
+          }
+        }
       }
     } catch { /* Older bakes and static hosts without an overview use the original pages. */ }
   }

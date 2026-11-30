@@ -1,6 +1,6 @@
 // Build a small, static campus landscape from the existing Cycles bake.
 import {createHash} from 'node:crypto';
-import {mkdtemp, open, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
+import {mkdtemp, open, readdir, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
@@ -102,12 +102,12 @@ class LightAtlas {
   }
 }
 
-function simplifyPrimitive(doc, prim, detail) {
+function simplifyPrimitive(doc, prim, detail, tier) {
   const pos = prim.getAttribute('POSITION');
   const count = prim.getIndices()?.getCount() ?? pos.getCount();
   if (prim.getMode() !== 4) return [0, 0];
   const triangles = count / 3;
-  if (triangles <= DENSE_TRIANGLES) return [triangles, triangles];
+  if (tier === 'protected' || triangles <= (tier === 'legacy' ? DENSE_TRIANGLES : 32)) return [triangles, triangles];
   const indices = prim.getIndices()
     ? Uint32Array.from(prim.getIndices().getArray())
     : Uint32Array.from({length: count}, (_, i) => i);
@@ -117,19 +117,28 @@ function simplifyPrimitive(doc, prim, detail) {
   // cost of thousands of tiny branches in a campus-scale view.
   const material = prim.getMaterial();
   const alphaCards = Boolean(material && material.getAlphaMode() !== 'OPAQUE');
-  const target = Math.max(32, Math.min(triangles, Math.round(Math.sqrt(triangles) * detail * (alphaCards ? 1.5 : 1))));
+  const budget = Math.sqrt(triangles) * detail * (alphaCards ? 1.5 : 1);
+  const cap = {low: 0.15, medium: 0.4, high: 0.8, legacy: 1}[tier];
+  const target = Math.max(16, Math.min(Math.floor(triangles * cap), Math.round(budget)));
   const uvInfo = material?.getBaseColorTextureInfo();
   const uv = uvInfo && prim.getAttribute('TEXCOORD_' + uvInfo.getTexCoord());
   // A disconnected cutout can represent an entire spray of leaves. Protect
   // its silhouette more closely and keep disconnected components eligible.
   const flags = alphaCards ? ['Permissive'] : ['Permissive', 'Prune'];
-  const error = alphaCards ? 0.04 : 0.12;
+  const errorScale = {low: 4, medium: 1, high: 0.35, legacy: 1}[tier];
+  const error = (alphaCards ? 0.04 : 0.12) * errorScale;
   let reduced;
   if (uv?.getArray() instanceof Float32Array) {
     [reduced] = MeshoptSimplifier.simplifyWithAttributes(indices, positions, 3,
       uv.getArray(), 2, [0.15, 0.15], null, target * 3, error, flags);
   } else {
     [reduced] = MeshoptSimplifier.simplify(indices, positions, 3, target * 3, error, flags);
+  }
+  // Seams and isolated leaf cards can stall topology-aware decimation.
+  // Only the low adaptive tier takes a spatially clustered approximation.
+  if (tier === 'low' && reduced.length > target * 4) {
+    const [coarse] = MeshoptSimplifier.simplifySloppy(indices, positions, 3, null, target * 3, error);
+    if (coarse.length >= 3 && coarse.length < reduced.length) reduced = coarse;
   }
   // Preserve a nonempty representative even for disconnected leaf cards.
   if (reduced.length >= 3 && reduced.length < count) {
@@ -163,13 +172,53 @@ async function build(root, detail) {
   if (index.version !== 1) throw new Error('Unsupported Stratum lighting index.');
   if (!index.surroundings?.length) { console.log('There is no baked landscape to optimize.'); return; }
   const base = assetPath(root, index.base);
+  const pages = index.surroundings;
+  const classified = pages.some(p => ['protected', 'adaptive'].includes(p.landscapeClass));
+  const staging = await mkdtemp(path.join(base, '.overview-'));
+  try {
+    let spec;
+    if (classified) {
+      const fixed = pages.filter(p => p.landscapeClass !== 'adaptive');
+      const eligible = pages.filter(p => p.landscapeClass === 'adaptive');
+      const shared = fixed.length ? await buildPart(base, staging, index.base, fixed, detail, 'protected') : null;
+      const levels = {};
+      if (eligible.length) {
+        for (const [tier, scale] of Object.entries({low: 0.5, medium: 1, high: 4})) {
+          levels[tier] = await buildPart(base, staging, index.base, eligible, detail * scale, tier);
+        }
+      }
+      spec = {version: 2, sourceBase: index.base, shared, levels};
+    } else {
+      spec = await buildPart(base, staging, index.base, pages, detail, 'legacy');
+    }
+    spec.campusMaps = {};
+    const floorAssets = Object.values(index.floors).map(floor => floor.asset);
+    for (const part of floorAssets.concat(Object.values(index.exteriors || {}))) {
+      const original = part.maps.campus;
+      if (!original || spec.campusMaps[original]) continue;
+      const full = await readFile(assetPath(base, original));
+      const bytes = await sharp(full).webp({quality: 88, alphaQuality: 100}).toBuffer();
+      if (bytes.length >= full.length) continue;
+      const name = 'overview-light-' + digest(bytes).slice(0, 16) + '.webp';
+      spec.campusMaps[original] = name;
+      await writeFile(path.join(staging, name), bytes);
+    }
+    for (const name of await readdir(staging)) await rename(path.join(staging, name), path.join(base, name));
+    if (!(await readFile(indexFile)).equals(initial)) throw new Error('The active bake changed. Run the optimizer again.');
+    await writeFile(path.join(staging, 'overview.json'), JSON.stringify(spec, null, 2) + '\n');
+    await rename(path.join(staging, 'overview.json'), path.join(base, 'overview.json'));
+    console.log('Ready in ' + base);
+  } finally { await rm(staging, {recursive: true, force: true}); }
+}
+
+async function buildPart(base, staging, sourceBase, pages, detail, tier) {
   const output = new Document().setLogger(logger);
   const scene = output.createScene('Campus landscape');
   output.getRoot().setDefaultScene(scene);
   const images = new Map(), cells = new Map();
-  const atlas = new LightAtlas(index.surroundings.length);
+  const atlas = new LightAtlas(pages.length);
   let before = 0, after = 0, bakedPages = 0;
-  for (const [i, page] of index.surroundings.entries()) {
+  for (const [i, page] of pages.entries()) {
     const doc = await io.readBinary(await readGeometry(base, page));
     doc.setLogger(logger);
     const rect = await atlas.add(assetPath(base, page.maps.campus), i);
@@ -177,7 +226,7 @@ async function build(root, detail) {
     const samples = {total: 0, lit: 0};
     for (const mesh of doc.getRoot().listMeshes()) {
       for (const prim of mesh.listPrimitives()) {
-        const [full, compact] = simplifyPrimitive(doc, prim, detail);
+        const [full, compact] = simplifyPrimitive(doc, prim, detail, tier);
         before += full; after += compact;
         atlas.remap(doc, prim, sourceUV, rect, samples);
         // Keep the UV sets used by an authored material, including extensions.
@@ -222,8 +271,8 @@ async function build(root, detail) {
       cells.get(key).addChild(node);
     }
     copiedScene.dispose();
-    if ((i + 1) % 50 === 0 || i + 1 === index.surroundings.length) {
-      console.log(`Landscape pages ${i + 1}/${index.surroundings.length}`);
+    if ((i + 1) % 50 === 0 || i + 1 === pages.length) {
+      console.log(`Landscape pages ${i + 1}/${pages.length}`);
     }
   }
   await output.transform(unpartition(), dedup(), join({cleanup: false}),
@@ -234,37 +283,12 @@ async function build(root, detail) {
   const lighting = bakedPages ? await atlas.png() : null;
   const glb = 'overview-' + digest(packed).slice(0, 16) + '.glb.gz';
   const map = lighting && 'overview-' + digest(lighting).slice(0, 16) + '.png';
-  const campusMaps = {};
-  const spec = {version: 1, bytes: geometry.length, transferBytes: packed.length, transport: 'gzip', files: [glb], uv: 8,
-    maps: map ? {campus: map} : {}, lighting: bakedPages ? 'baked' : 'scene', bakedPages,
-    compression: 'meshopt', sourceBase: index.base,
-    sourceTriangles: before, triangles: after, campusMaps};
-  // Assets get immutable names. Publish the pointer last, including on a retry.
-  const staging = await mkdtemp(path.join(base, '.overview-'));
-  try {
-    const assets = [[glb, packed]];
-    if (map) assets.push([map, lighting]);
-    const floorAssets = Object.values(index.floors).map(floor => floor.asset);
-    for (const part of floorAssets.concat(Object.values(index.exteriors || {}))) {
-      const original = part.maps.campus;
-      if (!original || campusMaps[original]) continue;
-      const full = await readFile(assetPath(base, original));
-      const bytes = await sharp(full).webp({quality: 88, alphaQuality: 100}).toBuffer();
-      if (bytes.length >= full.length) continue;
-      const name = 'overview-light-' + digest(bytes).slice(0, 16) + '.webp';
-      campusMaps[original] = name;
-      assets.push([name, bytes]);
-    }
-    for (const [name, bytes] of assets) {
-      await writeFile(path.join(staging, name), bytes);
-      await rename(path.join(staging, name), path.join(base, name));
-    }
-    if (!(await readFile(indexFile)).equals(initial)) throw new Error('The active bake changed. Run the optimizer again.');
-    await writeFile(path.join(staging, 'overview.json'), JSON.stringify(spec, null, 2) + '\n');
-    await rename(path.join(staging, 'overview.json'), path.join(base, 'overview.json'));
-  } finally { await rm(staging, {recursive: true, force: true}); }
-  const size = packed.length + (lighting?.length || 0);
-  console.log(`${before.toLocaleString()} -> ${after.toLocaleString()} triangles, ${(size / 1e6).toFixed(2)} MB of landscape assets.\nReady in ${base}`);
+  await writeFile(path.join(staging, glb), packed);
+  if (map) await writeFile(path.join(staging, map), lighting);
+  console.log(tier + ': ' + before.toLocaleString() + ' -> ' + after.toLocaleString() + ' triangles');
+  return {version: 1, bytes: geometry.length, transferBytes: packed.length, transport: 'gzip', files: [glb],
+    uv: 8, maps: map ? {campus: map} : {}, lighting: bakedPages ? 'baked' : 'scene', bakedPages,
+    compression: 'meshopt', sourceBase, sourceTriangles: before, triangles: after};
 }
 
 const args = process.argv.slice(2);
