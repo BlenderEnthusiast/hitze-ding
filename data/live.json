@@ -1,70 +1,1167 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-09T00:00:00Z",
-  "source": "real",
-  "gateway_id": "not-connected",
-  "stale_after_seconds": 900,
+  "source": "simulated",
+  "updated_at": "2026-12-01T08:00:00Z",
+  "gateway_id": "static-simulation-2026-2027",
+  "stale_after_seconds": 4500,
   "history": {
-    "base": "data/history/real",
-    "months": [],
-    "revision": "initial"
+    "base": "data/history/simulated",
+    "months": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12",
+      "2027-01",
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06",
+      "2027-07",
+      "2027-08",
+      "2027-09",
+      "2027-10",
+      "2027-11",
+      "2027-12"
+    ],
+    "revision": "2026-12-01T08:21:52Z",
+    "sample_interval_seconds": 3600
   },
   "sensors": [
     {
-      "sensor_id": "ENV-001",
-      "online": false,
-      "received_at": null,
-      "temperature": null,
-      "humidity": null
+      "sensor_id": "003",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.61,
+      "humidity": 47.23
     },
     {
-      "sensor_id": "ENV-002",
-      "online": false,
-      "received_at": null,
-      "temperature": null,
-      "humidity": null
+      "sensor_id": "004",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.86,
+      "humidity": 43.7
     },
     {
-      "sensor_id": "ENV-003",
-      "online": false,
-      "received_at": null,
-      "temperature": null,
-      "humidity": null
+      "sensor_id": "005",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.51,
+      "humidity": 50.74
     },
     {
-      "sensor_id": "ENV-004",
-      "online": false,
-      "received_at": null,
-      "temperature": null,
-      "humidity": null
+      "sensor_id": "007",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.17,
+      "humidity": 47.62
     },
     {
-      "sensor_id": "ENV-005",
-      "online": false,
-      "received_at": null,
-      "temperature": null,
-      "humidity": null
+      "sensor_id": "008",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.84,
+      "humidity": 47.61
     },
     {
-      "sensor_id": "ENV-006",
-      "online": false,
-      "received_at": null,
-      "temperature": null,
-      "humidity": null
+      "sensor_id": "009",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.93,
+      "humidity": 42.82
     },
     {
-      "sensor_id": "ENV-007",
-      "online": false,
-      "received_at": null,
-      "temperature": null,
-      "humidity": null
+      "sensor_id": "010",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.52,
+      "humidity": 48.12
     },
     {
-      "sensor_id": "ENV-008",
-      "online": false,
-      "received_at": null,
-      "temperature": null,
-      "humidity": null
+      "sensor_id": "013",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.09,
+      "humidity": 51.19
+    },
+    {
+      "sensor_id": "014",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.55,
+      "humidity": 51.68
+    },
+    {
+      "sensor_id": "015",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.34,
+      "humidity": 43.45
+    },
+    {
+      "sensor_id": "016",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.49,
+      "humidity": 49.0
+    },
+    {
+      "sensor_id": "017",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.9,
+      "humidity": 47.2
+    },
+    {
+      "sensor_id": "019",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.91,
+      "humidity": 55.02
+    },
+    {
+      "sensor_id": "021",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.77,
+      "humidity": 49.95
+    },
+    {
+      "sensor_id": "022",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.16,
+      "humidity": 44.52
+    },
+    {
+      "sensor_id": "023.01",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.21,
+      "humidity": 50.35
+    },
+    {
+      "sensor_id": "023.02",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.39,
+      "humidity": 54.32
+    },
+    {
+      "sensor_id": "023.1",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.15,
+      "humidity": 48.55
+    },
+    {
+      "sensor_id": "023.2",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.3,
+      "humidity": 44.6
+    },
+    {
+      "sensor_id": "023.3",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.89,
+      "humidity": 48.76
+    },
+    {
+      "sensor_id": "023.4",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.98,
+      "humidity": 51.8
+    },
+    {
+      "sensor_id": "023.5",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.41,
+      "humidity": 47.45
+    },
+    {
+      "sensor_id": "024",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.2,
+      "humidity": 46.99
+    },
+    {
+      "sensor_id": "030",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.46,
+      "humidity": 54.22
+    },
+    {
+      "sensor_id": "031",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.8,
+      "humidity": 53.94
+    },
+    {
+      "sensor_id": "032",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.12,
+      "humidity": 51.83
+    },
+    {
+      "sensor_id": "033",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.23,
+      "humidity": 49.2
+    },
+    {
+      "sensor_id": "035",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.88,
+      "humidity": 44.33
+    },
+    {
+      "sensor_id": "036",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.83,
+      "humidity": 45.34
+    },
+    {
+      "sensor_id": "037",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.51,
+      "humidity": 41.48
+    },
+    {
+      "sensor_id": "041",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.79,
+      "humidity": 54.21
+    },
+    {
+      "sensor_id": "042",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.07,
+      "humidity": 50.66
+    },
+    {
+      "sensor_id": "043",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.28,
+      "humidity": 45.15
+    },
+    {
+      "sensor_id": "044",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.4,
+      "humidity": 53.47
+    },
+    {
+      "sensor_id": "045",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.14,
+      "humidity": 55.75
+    },
+    {
+      "sensor_id": "046",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.69,
+      "humidity": 45.48
+    },
+    {
+      "sensor_id": "047",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.76,
+      "humidity": 48.43
+    },
+    {
+      "sensor_id": "048",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.12,
+      "humidity": 45.53
+    },
+    {
+      "sensor_id": "049",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.38,
+      "humidity": 50.07
+    },
+    {
+      "sensor_id": "050",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.0,
+      "humidity": 51.74
+    },
+    {
+      "sensor_id": "051",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.3,
+      "humidity": 54.34
+    },
+    {
+      "sensor_id": "052",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.16,
+      "humidity": 49.88
+    },
+    {
+      "sensor_id": "053",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.77,
+      "humidity": 51.43
+    },
+    {
+      "sensor_id": "054",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.06,
+      "humidity": 53.48
+    },
+    {
+      "sensor_id": "055",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.68,
+      "humidity": 45.79
+    },
+    {
+      "sensor_id": "060",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.52,
+      "humidity": 46.36
+    },
+    {
+      "sensor_id": "061",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.58,
+      "humidity": 46.73
+    },
+    {
+      "sensor_id": "064",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.53,
+      "humidity": 52.45
+    },
+    {
+      "sensor_id": "105",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.56,
+      "humidity": 50.99
+    },
+    {
+      "sensor_id": "107",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.94,
+      "humidity": 44.87
+    },
+    {
+      "sensor_id": "109",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.23,
+      "humidity": 45.16
+    },
+    {
+      "sensor_id": "111",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.28,
+      "humidity": 49.91
+    },
+    {
+      "sensor_id": "112",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.82,
+      "humidity": 42.4
+    },
+    {
+      "sensor_id": "113",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.98,
+      "humidity": 51.04
+    },
+    {
+      "sensor_id": "130",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.07,
+      "humidity": 53.92
+    },
+    {
+      "sensor_id": "131",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.14,
+      "humidity": 52.31
+    },
+    {
+      "sensor_id": "132",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.07,
+      "humidity": 47.81
+    },
+    {
+      "sensor_id": "133",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.57,
+      "humidity": 43.41
+    },
+    {
+      "sensor_id": "135",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.19,
+      "humidity": 46.06
+    },
+    {
+      "sensor_id": "136",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.79,
+      "humidity": 44.37
+    },
+    {
+      "sensor_id": "137",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.7,
+      "humidity": 52.55
+    },
+    {
+      "sensor_id": "141",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.28,
+      "humidity": 48.87
+    },
+    {
+      "sensor_id": "142",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.35,
+      "humidity": 49.17
+    },
+    {
+      "sensor_id": "143",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.38,
+      "humidity": 48.69
+    },
+    {
+      "sensor_id": "144",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.49,
+      "humidity": 45.69
+    },
+    {
+      "sensor_id": "145",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.18,
+      "humidity": 52.21
+    },
+    {
+      "sensor_id": "147",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.27,
+      "humidity": 48.4
+    },
+    {
+      "sensor_id": "148",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.04,
+      "humidity": 51.03
+    },
+    {
+      "sensor_id": "149",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.81,
+      "humidity": 50.31
+    },
+    {
+      "sensor_id": "150",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.6,
+      "humidity": 47.39
+    },
+    {
+      "sensor_id": "151",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.81,
+      "humidity": 51.42
+    },
+    {
+      "sensor_id": "152",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.44,
+      "humidity": 44.1
+    },
+    {
+      "sensor_id": "153",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.91,
+      "humidity": 53.95
+    },
+    {
+      "sensor_id": "154",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.49,
+      "humidity": 48.52
+    },
+    {
+      "sensor_id": "155",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.4,
+      "humidity": 55.56
+    },
+    {
+      "sensor_id": "156",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.28,
+      "humidity": 41.66
+    },
+    {
+      "sensor_id": "157",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.76,
+      "humidity": 44.64
+    },
+    {
+      "sensor_id": "158",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.26,
+      "humidity": 54.59
+    },
+    {
+      "sensor_id": "159",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.41,
+      "humidity": 52.98
+    },
+    {
+      "sensor_id": "160.001",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.6,
+      "humidity": 44.13
+    },
+    {
+      "sensor_id": "161.001",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.8,
+      "humidity": 52.65
+    },
+    {
+      "sensor_id": "163.001",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.16,
+      "humidity": 44.78
+    },
+    {
+      "sensor_id": "202",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.93,
+      "humidity": 52.35
+    },
+    {
+      "sensor_id": "203",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.7,
+      "humidity": 47.28
+    },
+    {
+      "sensor_id": "204",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.95,
+      "humidity": 46.48
+    },
+    {
+      "sensor_id": "205",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.23,
+      "humidity": 45.22
+    },
+    {
+      "sensor_id": "205A",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.89,
+      "humidity": 49.8
+    },
+    {
+      "sensor_id": "206",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.54,
+      "humidity": 44.44
+    },
+    {
+      "sensor_id": "207",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.84,
+      "humidity": 51.82
+    },
+    {
+      "sensor_id": "208",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.65,
+      "humidity": 49.82
+    },
+    {
+      "sensor_id": "209",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.33,
+      "humidity": 48.76
+    },
+    {
+      "sensor_id": "210",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.08,
+      "humidity": 50.29
+    },
+    {
+      "sensor_id": "211",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.79,
+      "humidity": 42.74
+    },
+    {
+      "sensor_id": "212",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.84,
+      "humidity": 43.85
+    },
+    {
+      "sensor_id": "213",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.02,
+      "humidity": 49.2
+    },
+    {
+      "sensor_id": "214",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.25,
+      "humidity": 45.74
+    },
+    {
+      "sensor_id": "215",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.98,
+      "humidity": 45.1
+    },
+    {
+      "sensor_id": "215A",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.79,
+      "humidity": 50.32
+    },
+    {
+      "sensor_id": "215B",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.41,
+      "humidity": 46.1
+    },
+    {
+      "sensor_id": "216",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.36,
+      "humidity": 50.32
+    },
+    {
+      "sensor_id": "217",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.77,
+      "humidity": 48.62
+    },
+    {
+      "sensor_id": "218",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.16,
+      "humidity": 45.54
+    },
+    {
+      "sensor_id": "219",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.57,
+      "humidity": 47.48
+    },
+    {
+      "sensor_id": "221",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.01,
+      "humidity": 46.56
+    },
+    {
+      "sensor_id": "222",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.14,
+      "humidity": 43.96
+    },
+    {
+      "sensor_id": "304",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.01,
+      "humidity": 44.07
+    },
+    {
+      "sensor_id": "305",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.9,
+      "humidity": 45.34
+    },
+    {
+      "sensor_id": "306",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.49,
+      "humidity": 45.94
+    },
+    {
+      "sensor_id": "307",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.9,
+      "humidity": 41.82
+    },
+    {
+      "sensor_id": "308",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.71,
+      "humidity": 40.09
+    },
+    {
+      "sensor_id": "309",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.45,
+      "humidity": 44.4
+    },
+    {
+      "sensor_id": "310",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.03,
+      "humidity": 45.84
+    },
+    {
+      "sensor_id": "311.1",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.94,
+      "humidity": 53.14
+    },
+    {
+      "sensor_id": "311.2",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.18,
+      "humidity": 41.92
+    },
+    {
+      "sensor_id": "313",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.13,
+      "humidity": 44.51
+    },
+    {
+      "sensor_id": "314",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.65,
+      "humidity": 42.25
+    },
+    {
+      "sensor_id": "402",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.32,
+      "humidity": 37.97
+    },
+    {
+      "sensor_id": "403",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.61,
+      "humidity": 51.39
+    },
+    {
+      "sensor_id": "404",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.62,
+      "humidity": 39.47
+    },
+    {
+      "sensor_id": "405",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.57,
+      "humidity": 46.49
+    },
+    {
+      "sensor_id": "405A",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.05,
+      "humidity": 42.48
+    },
+    {
+      "sensor_id": "406",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.04,
+      "humidity": 43.94
+    },
+    {
+      "sensor_id": "407",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.11,
+      "humidity": 45.95
+    },
+    {
+      "sensor_id": "408",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.25,
+      "humidity": 41.69
+    },
+    {
+      "sensor_id": "409",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.42,
+      "humidity": 41.25
+    },
+    {
+      "sensor_id": "410",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.34,
+      "humidity": 42.87
+    },
+    {
+      "sensor_id": "411",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.65,
+      "humidity": 37.71
+    },
+    {
+      "sensor_id": "412",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.85,
+      "humidity": 45.6
+    },
+    {
+      "sensor_id": "413",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.53,
+      "humidity": 47.73
+    },
+    {
+      "sensor_id": "414",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.48,
+      "humidity": 44.48
+    },
+    {
+      "sensor_id": "415",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.54,
+      "humidity": 39.6
+    },
+    {
+      "sensor_id": "415A",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.25,
+      "humidity": 39.07
+    },
+    {
+      "sensor_id": "415B",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.34,
+      "humidity": 39.39
+    },
+    {
+      "sensor_id": "416",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.65,
+      "humidity": 44.6
+    },
+    {
+      "sensor_id": "417",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.68,
+      "humidity": 40.24
+    },
+    {
+      "sensor_id": "418",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.45,
+      "humidity": 44.63
+    },
+    {
+      "sensor_id": "419",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.63,
+      "humidity": 45.79
+    },
+    {
+      "sensor_id": "421",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 22.16,
+      "humidity": 39.61
+    },
+    {
+      "sensor_id": "422",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.11,
+      "humidity": 45.32
+    },
+    {
+      "sensor_id": "main.1",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 21.61,
+      "humidity": 46.81
+    },
+    {
+      "sensor_id": "sporthalle003",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.82,
+      "humidity": 43.68
+    },
+    {
+      "sensor_id": "sporthalle003.001",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.42,
+      "humidity": 56.83
+    },
+    {
+      "sensor_id": "sporthalle004",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.17,
+      "humidity": 45.1
+    },
+    {
+      "sensor_id": "sporthalle004.001",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.31,
+      "humidity": 51.9
+    },
+    {
+      "sensor_id": "sporthalle005",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.73,
+      "humidity": 50.79
+    },
+    {
+      "sensor_id": "sporthalle006",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.11,
+      "humidity": 53.21
+    },
+    {
+      "sensor_id": "sporthalle007",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.36,
+      "humidity": 51.23
+    },
+    {
+      "sensor_id": "sporthalle007.001",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.53,
+      "humidity": 48.02
+    },
+    {
+      "sensor_id": "sporthalle007.002",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.93,
+      "humidity": 44.58
+    },
+    {
+      "sensor_id": "sporthalle007.003",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.07,
+      "humidity": 48.69
+    },
+    {
+      "sensor_id": "sporthalle008",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.43,
+      "humidity": 48.34
+    },
+    {
+      "sensor_id": "sporthalle009",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 20.39,
+      "humidity": 43.29
+    },
+    {
+      "sensor_id": "sporthalle010",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.55,
+      "humidity": 52.98
+    },
+    {
+      "sensor_id": "sporthalle012",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.15,
+      "humidity": 53.05
+    },
+    {
+      "sensor_id": "sporthalle013",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.09,
+      "humidity": 51.91
+    },
+    {
+      "sensor_id": "sporthalle014",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.65,
+      "humidity": 52.82
+    },
+    {
+      "sensor_id": "sporthalle015",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.83,
+      "humidity": 44.31
+    },
+    {
+      "sensor_id": "sporthalle016",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.21,
+      "humidity": 54.56
+    },
+    {
+      "sensor_id": "sporthalle017",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.95,
+      "humidity": 55.86
+    },
+    {
+      "sensor_id": "sporthalle018",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 18.45,
+      "humidity": 48.31
+    },
+    {
+      "sensor_id": "sporthalle019",
+      "online": true,
+      "received_at": "2026-12-01T08:00:00Z",
+      "temperature": 19.73,
+      "humidity": 48.75
     }
   ]
 }
