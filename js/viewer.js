@@ -50,8 +50,6 @@ export class Viewer {
     this.scene.add(new THREE.HemisphereLight(0xe6efff,0x72786a,2.6));
     const sun=new THREE.DirectionalLight(0xfff0dd,3.2);sun.position.set(-15,30,15);this.scene.add(sun);
     const fill=new THREE.DirectionalLight(0xafcfe8,1.5);fill.position.set(20,15,-20);this.scene.add(fill);
-    this.grid=new THREE.GridHelper(100,100,0x546661,0x3e4b51);this.grid.material.transparent=true;this.grid.material.opacity=.34;this.grid.position.y=-.3;this.scene.add(this.grid);
-    this.axes=new THREE.AxesHelper(2);this.axes.position.set(0,-.28,0);this.scene.add(this.axes);
     this.markers=new THREE.Group();this.scene.add(this.markers);this.markerObjects=new Map();this.labels=new Map();
     const dot=document.createElement('canvas');dot.width=128;dot.height=128;
     const ctx=dot.getContext('2d');ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.arc(64,64,42,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(64,64,15,0,Math.PI*2);ctx.fill();
@@ -323,7 +321,6 @@ export class Viewer {
     if(this.camera.isOrthographicCamera)this.orthoSpan=old.position.distanceTo(target)*Math.tan(THREE.MathUtils.degToRad(20));
     this.makeControls(target);this.resize();this.dirty=true;
   }
-  toggleGrid(value) {this.grid.visible=value;this.axes.visible=value;this.dirty=true;}
   updateValues(values) {
     this.values=values;
     for(const sensor of this.sensors) {

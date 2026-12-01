@@ -73,6 +73,18 @@ export function prepareLandscape(root, protectedGround = false) {
   });
   if (protectedGround) removeCoveredGround(meshes);
   for (const material of materials) {
+    if (protectedGround && material.isMeshStandardMaterial) {
+      material.roughness = 1;
+      material.metalness = 0;
+      material.roughnessMap = material.metalnessMap = null;
+      material.envMapIntensity = 0;
+      if (material.isMeshPhysicalMaterial) {
+        material.clearcoat = 0;
+        material.specularIntensity = 0.05;
+      }
+      material.userData.stratumMatteGround = true;
+      material.needsUpdate = true;
+    }
     if (!material.transparent && material.alphaTest > 0) {
       material.alphaToCoverage = true;
       material.needsUpdate = true;

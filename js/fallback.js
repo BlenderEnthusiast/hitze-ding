@@ -10,7 +10,7 @@ export class FloorPlanViewer {
   constructor(canvas,catalog,sensors,config,onSelect,onFloor) {
     this.canvas=canvas;this.ctx=canvas.getContext('2d');this.sensors=sensors;this.config=config;this.onSelect=onSelect;this.onFloor=onFloor;
     this.floors=catalog.buildings.flatMap(b=>b.floors.map(f=>({...f,building:b.id,key:`${b.id}/${f.id}`})));
-    this.cache=new Map();this.scope={};this.visible=new Map();this.values=new Map();this.zoom=1;this.pan=[0,0];this.metric='off';this.job=0;this.grid=true;this.cards=[];this.hits=[];
+    this.cache=new Map();this.scope={};this.visible=new Map();this.values=new Map();this.zoom=1;this.pan=[0,0];this.metric='off';this.job=0;this.cards=[];this.hits=[];
     this.worker=new Worker(new URL('./heatmap-worker.js',import.meta.url),{type:'module'});
     this.overlayCanvases=new Map();
     this.overlays=new FloorOverlays(this.worker,(r,e)=>this.mapResult(r,e),key=>{this.overlayCanvases.delete(key);this.draw();},legend);
@@ -85,7 +85,6 @@ export class FloorPlanViewer {
   focusSensor(){this.draw();}
   view(){this.frame();}
   toggleProjection(){}
-  toggleGrid(value){this.grid=value;this.draw();}
   updateValues(values){this.values=values;this.draw();}
   updateMap(metric) {
     this.metric=metric;$('scene-loading').hidden=metric!=='off';
@@ -108,7 +107,6 @@ export class FloorPlanViewer {
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(!w||!h)return;
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);this.hits=[];this.cards=[];
-    if(this.grid){ctx.strokeStyle='#35434a60';ctx.lineWidth=.7;for(let x=0;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=0;y<h;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}}
     const floors=this.desired||[],cols=floors.length>1&&w>550?2:1,rows=Math.max(1,Math.ceil(floors.length/cols));
     const cw=Math.min((w-70)/cols,650),ch=Math.min((h-115)/rows,430),left=(w-cw*cols)/2,top=(h-ch*rows)/2-7;
     floors.forEach((floor,i)=>{

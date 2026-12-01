@@ -255,7 +255,7 @@ export class SurfaceDaylight {
     if (!texture) { this.applied = file; return; }
     for (const m of this.materials) {
       if (!m.lightMap) {
-        const sky = this.index.skyTexture;
+        const sky = m.userData.stratumMatteGround ? null : this.index.skyTexture;
         const uv = this.spec.uv;
         if (m.isMeshStandardMaterial || uv > 3) {
           m.onBeforeCompile = shader => {

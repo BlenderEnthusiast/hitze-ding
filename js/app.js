@@ -133,7 +133,6 @@ async function initialize() {
   $('step-back').addEventListener('click',()=>setTime(state.time-(state.end-state.start)/100));
   $('step-forward').addEventListener('click',()=>setTime(state.time+(state.end-state.start)/100));
   $('snap').addEventListener('click',()=>{state.snap=!state.snap;$('snap').classList.toggle('active',state.snap);$('snap').setAttribute('aria-pressed',String(state.snap));});
-  $('grid').addEventListener('click',()=>{const show=!$('grid').classList.contains('active');$('grid').classList.toggle('active',show);$('grid').setAttribute('aria-pressed',String(show));viewer?.toggleGrid(show);});
   $('frame').addEventListener('click',()=>viewer?.frame());
   for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>viewer?.view(button.dataset.view));
   $('help').addEventListener('click',()=>$('help-dialog').showModal());$('close-help').addEventListener('click',()=>$('help-dialog').close());
