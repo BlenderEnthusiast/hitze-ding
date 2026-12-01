@@ -155,6 +155,48 @@ def batches(objects, budget):
         yield batch
 
 
+def remove_covered_ground(objects):
+    """Keep the PBR bake where an original and its baked copy coincide."""
+    def material_is_baked(obj, face):
+        material = obj.material_slots[face.material_index].material if obj.material_slots else None
+        return material is not None and "_pbr_baked" in material.name.lower()
+
+    def face_key(obj, face):
+        coords = [tuple(round(float(v) * 100000) for v in obj.matrix_world @ obj.data.vertices[i].co)
+                  for i in face.vertices]
+        first = min(range(len(coords)), key=lambda i: coords[i])
+        return tuple(coords[first:] + coords[:first])
+
+    surfaces = {face_key(obj, face) for obj in objects for face in obj.data.polygons
+                if material_is_baked(obj, face)}
+    if not surfaces:
+        return objects
+    import bmesh
+    remaining = []
+    removed = 0
+    for obj in objects:
+        duplicates = [face.index for face in obj.data.polygons
+                      if not material_is_baked(obj, face) and face_key(obj, face) in surfaces]
+        if duplicates:
+            mesh = bmesh.new()
+            try:
+                mesh.from_mesh(obj.data)
+                mesh.faces.ensure_lookup_table()
+                bmesh.ops.delete(mesh, geom=[mesh.faces[i] for i in duplicates], context="FACES")
+                mesh.to_mesh(obj.data)
+                obj.data.update()
+                removed += len(duplicates)
+            finally:
+                mesh.free()
+        if obj.data.polygons:
+            remaining.append(obj)
+        else:
+            bpy.data.objects.remove(obj, do_unlink=True)
+    if removed:
+        print(f"Removed {removed:,} original ground faces covered by their PBR-baked copy.", flush=True)
+    return remaining
+
+
 def landscape_pages(objects, face_budget=90000, cell=24):
     # Join nearby props to reduce draw calls while keeping frustum culling.
     bins = defaultdict(list)
@@ -584,6 +626,8 @@ def build(args, stage):
                 raise ValueError(f"Unknown landscape class {label!r} on {obj.name}")
             by_class[label].append(obj)
         for label, members in sorted(by_class.items()):
+            if label == "protected":
+                members = remove_covered_ground(members)
             for page in landscape_pages(members):
                 i = len(result["surroundings"])
                 unit = {"name": f"Surroundings {i + 1}", "directory": f"surroundings-{i:03d}",

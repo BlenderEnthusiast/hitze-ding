@@ -3,6 +3,7 @@ import {OrbitControls} from '../vendor/three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from '../vendor/three/addons/loaders/GLTFLoader.js';
 import {ROOT} from './data.js';
 import {daylightMode,deviceLandscapeTier,readDaylight,loadReflectionSky,loadBakedScene,SurfaceDaylight} from './daylight.js';
+import {prepareLandscape} from './landscape.js';
 import {ramp} from './field.js';
 import {FloorOverlays,legend} from './overlays.js';
 import {CAMERA_DURATION_MS,WHEEL_SENSITIVITY,easeInOut,dampZoom,wheelPixels,reducedMotion} from './motion.js';
@@ -171,6 +172,7 @@ export class Viewer {
     const root=await loadBakedScene(this.loader,spec,this.daylight.base,signal);
     try {
       signal.throwIfAborted();
+      if(landscape)prepareLandscape(root,spec.landscapeClass==='protected'||spec===this.daylight.overview?.shared);
       if(spec.lighting==='scene')return root;
       const surface=new SurfaceDaylight(root,spec,this.daylight,this.lightTextureLoader,()=>{this.dirty=true;},landscape);
       root.userData.daylight=surface;

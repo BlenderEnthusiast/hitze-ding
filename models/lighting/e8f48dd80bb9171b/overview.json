@@ -3,42 +3,40 @@
   "sourceBase": "models/lighting/e8f48dd80bb9171b/",
   "shared": {
     "version": 1,
-    "bytes": 361368,
-    "transferBytes": 346579,
+    "bytes": 1803776,
+    "transferBytes": 1778568,
     "transport": "gzip",
     "files": [
-      "overview-661b70ce8a902a5f.glb.gz"
+      "overview-c09103738d68fc0b.glb.gz"
     ],
     "uv": 8,
     "maps": {
-      "campus": "overview-e21a377e62a96ef6.png"
+      "campus": "overview-47f3e7fcc392a10c.png"
     },
     "lighting": "baked",
     "bakedPages": 1,
     "compression": "meshopt",
     "sourceBase": "models/lighting/e8f48dd80bb9171b/",
-    "sourceTriangles": 7030,
-    "triangles": 7030
+    "sourceTriangles": 3515,
+    "triangles": 3515
   },
   "levels": {
     "low": {
       "version": 1,
-      "bytes": 9880400,
-      "transferBytes": 8224686,
+      "bytes": 13045080,
+      "transferBytes": 9851618,
       "transport": "gzip",
       "files": [
-        "overview-484f91a3be87c1a1.glb.gz"
+        "overview-cbf8821efa5bddd0.glb.gz"
       ],
       "uv": 8,
-      "maps": {
-        "campus": "overview-2b0602f98ae6ecd1.png"
-      },
-      "lighting": "baked",
-      "bakedPages": 64,
+      "maps": {},
+      "lighting": "scene",
+      "bakedPages": 0,
       "compression": "meshopt",
       "sourceBase": "models/lighting/e8f48dd80bb9171b/",
       "sourceTriangles": 4573001,
-      "triangles": 356392
+      "triangles": 578845
     },
     "medium": {
       "version": 1,

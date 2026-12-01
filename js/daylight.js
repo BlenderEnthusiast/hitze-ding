@@ -200,7 +200,7 @@ export class SurfaceDaylight {
     this.materials = new Set();
     root.traverse(obj => {
       for (const m of [].concat(obj.material || [])) {
-        if (spec.compression === 'meshopt' && m.userData?.stratumSceneLight) continue;
+        if (m.userData?.stratumSceneLight) continue;
         if (m.isMeshStandardMaterial || m.isMeshBasicMaterial) this.materials.add(m);
       }
     });

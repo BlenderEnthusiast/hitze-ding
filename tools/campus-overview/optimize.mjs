@@ -59,7 +59,7 @@ class LightAtlas {
     // At 128 px, small leaf UV islands get averaged with the empty, black
     // padding around them. Preserve the baker's 512 px tiles when they fit.
     const maxSide = tier === 'low' ? 2048 : 4096;
-    this.cell = Math.min(512, Math.floor(maxSide / this.cols));
+    this.cell = Math.min(tier === 'protected' ? 1024 : 512, Math.floor(maxSide / this.cols));
     if (this.cell < 8) throw new Error('Too many pages for the overview lightmap.');
     this.width = this.cols * this.cell;
     this.height = Math.ceil(count / this.cols) * this.cell;
@@ -105,7 +105,44 @@ class LightAtlas {
   }
 }
 
-function simplifyPrimitive(doc, prim, detail, tier) {
+function sampleLeafCards(indices, positions, target) {
+  const parents = Int32Array.from({length: positions.length / 3}, (_, i) => i);
+  const find = value => {
+    while (parents[value] !== value) {
+      parents[value] = parents[parents[value]];
+      value = parents[value];
+    }
+    return value;
+  };
+  for (let i = 0; i < indices.length; i += 3) {
+    const root = find(indices[i]);
+    parents[find(indices[i + 1])] = root;
+    parents[find(indices[i + 2])] = root;
+  }
+  const cards = new Map();
+  for (let i = 0; i < indices.length; i += 3) {
+    const root = find(indices[i]);
+    if (!cards.has(root)) cards.set(root, {root, triangles: []});
+    cards.get(root).triangles.push(indices[i], indices[i + 1], indices[i + 2]);
+  }
+  if (cards.size < 2) return indices;
+  const ordered = [...cards.values()].sort((a, b) => {
+    for (const axis of [0, 2, 1]) {
+      const difference = positions[a.root * 3 + axis] - positions[b.root * 3 + axis];
+      if (difference) return difference;
+    }
+    return a.root - b.root;
+  });
+  const count = Math.max(1, Math.min(ordered.length, Math.round(target * cards.size * 3 / indices.length)));
+  const selected = [];
+  for (let i = 0; i < count; i++) {
+    const card = ordered[Math.floor((i + 0.5) * ordered.length / count)];
+    for (const index of card.triangles) selected.push(index);
+  }
+  return Uint32Array.from(selected);
+}
+
+export function simplifyPrimitive(doc, prim, detail, tier) {
   const pos = prim.getAttribute('POSITION');
   const count = prim.getIndices()?.getCount() ?? pos.getCount();
   if (prim.getMode() !== 4) return [0, 0];
@@ -122,26 +159,25 @@ function simplifyPrimitive(doc, prim, detail, tier) {
   const alphaCards = Boolean(material && material.getAlphaMode() !== 'OPAQUE');
   const budget = Math.sqrt(triangles) * detail * (alphaCards ? 1.5 : 1);
   const cap = {low: 0.15, medium: 0.4, high: 0.8, legacy: 1}[tier];
-  const target = Math.max(16, Math.min(Math.floor(triangles * cap), Math.round(budget)));
+  // Keep enough complete cards for a recognizable canopy in the low tier.
+  const leafBudget = tier === 'low' && alphaCards ? Math.floor(triangles * 0.12) : 0;
+  const target = Math.max(16, leafBudget, Math.min(Math.floor(triangles * cap), Math.round(budget)));
   const uvInfo = material?.getBaseColorTextureInfo();
   const uv = uvInfo && prim.getAttribute('TEXCOORD_' + uvInfo.getTexCoord());
   // A disconnected cutout can represent an entire spray of leaves. Protect
   // its silhouette more closely and keep disconnected components eligible.
-  const flags = alphaCards ? ['Permissive'] : ['Permissive', 'Prune'];
+  const flags = alphaCards ? [] : ['Permissive', 'Prune'];
   const errorScale = {low: 4, medium: 1, high: 0.35, legacy: 1}[tier];
   const error = (alphaCards ? 0.04 : 0.12) * errorScale;
   let reduced;
-  if (uv?.getArray() instanceof Float32Array) {
+  if (tier === 'low' && alphaCards) {
+    // Complete disconnected leaf cards retain their original texture mapping.
+    reduced = sampleLeafCards(indices, positions, target);
+  } else if (uv?.getArray() instanceof Float32Array) {
     [reduced] = MeshoptSimplifier.simplifyWithAttributes(indices, positions, 3,
       uv.getArray(), 2, [0.15, 0.15], null, target * 3, error, flags);
   } else {
     [reduced] = MeshoptSimplifier.simplify(indices, positions, 3, target * 3, error, flags);
-  }
-  // Seams and isolated leaf cards can stall topology-aware decimation.
-  // Only the low adaptive tier takes a spatially clustered approximation.
-  if (tier === 'low' && reduced.length > target * 4) {
-    const [coarse] = MeshoptSimplifier.simplifySloppy(indices, positions, 3, null, target * 3, error);
-    if (coarse.length >= 3 && coarse.length < reduced.length) reduced = coarse;
   }
   // Preserve a nonempty representative even for disconnected leaf cards.
   if (reduced.length >= 3 && reduced.length < count) {
@@ -152,14 +188,39 @@ function simplifyPrimitive(doc, prim, detail, tier) {
   return [triangles, triangles];
 }
 
-async function optimizeTextures(doc, images) {
+async function prepareCutouts(doc) {
+  for (const material of doc.getRoot().listMaterials()) {
+    const texture = material.getBaseColorTexture();
+    if (material.getAlphaMode() !== 'BLEND' || material.getBaseColorFactor()[3] < 0.99 || !texture ||
+        material.getExtension('KHR_materials_transmission')?.getTransmissionFactor() > 0) continue;
+    let cutout = /leaf|leav|foliage|needle|frond|laub|blatt|grass|gras|bush/i.test(
+      material.getName() + ' ' + texture.getName());
+    if (!cutout) {
+      const {data, info} = await sharp(texture.getImage()).resize(64, 64, {fit: 'fill', kernel: 'nearest'})
+        .ensureAlpha().raw().toBuffer({resolveWithObject: true});
+      let clear = 0, solid = 0;
+      for (let i = 3; i < data.length; i += info.channels) {
+        if (data[i] < 16) clear++;
+        if (data[i] > 239) solid++;
+      }
+      cutout = clear > 32 && solid > 32 && clear + solid > 64 * 64 * 0.8;
+    }
+    if (cutout) material.setAlphaMode('MASK').setAlphaCutoff(0.35);
+  }
+}
+
+async function optimizeTextures(doc, images, tier) {
+  const colorTextures = new Set(doc.getRoot().listMaterials().map(material => material.getBaseColorTexture()));
   for (const texture of doc.getRoot().listTextures()) {
     const original = texture.getImage();
-    const key = digest(original);
+    // The ground's colour atlas covers the entire campus, so a 1K copy
+    // erased most of the paving detail even on high-resolution devices.
+    const size = tier === 'protected' ? (colorTextures.has(texture) ? 4096 : 2048) : 1024;
+    const key = size + '-' + digest(original);
     let image = images.get(key);
     if (!image) {
-      image = await sharp(original).resize(1024, 1024, {fit: 'inside', withoutEnlargement: true})
-        .webp({quality: 82, alphaQuality: 100}).toBuffer();
+      image = await sharp(original).resize(size, size, {fit: 'inside', withoutEnlargement: true})
+        .webp({quality: tier === 'protected' ? 92 : 82, alphaQuality: 100}).toBuffer();
       images.set(key, image);
     }
     texture.setImage(image).setMimeType('image/webp').setURI('');
@@ -224,6 +285,7 @@ async function buildPart(base, staging, sourceBase, pages, detail, tier) {
   for (const [i, page] of pages.entries()) {
     const doc = await io.readBinary(await readGeometry(base, page));
     doc.setLogger(logger);
+    await prepareCutouts(doc);
     const rect = await atlas.add(assetPath(base, page.maps.campus), i);
     const sourceUV = page.uv === 8 ? ATLAS_UV : 'TEXCOORD_' + page.uv;
     const samples = {total: 0, lit: 0};
@@ -248,7 +310,7 @@ async function buildPart(base, staging, sourceBase, pages, detail, tier) {
     // Some existing outdoor bakes are effectively black even at the UVs
     // actually used by the surface. Keep the original PBR response on those
     // pages. Other pages still use their own baked shadows.
-    if (samples.lit > samples.total * 0.05) {
+    if (tier !== 'low' && samples.lit > samples.total * 0.05) {
       bakedPages++;
     } else {
       for (const mesh of doc.getRoot().listMeshes()) {
@@ -260,7 +322,7 @@ async function buildPart(base, staging, sourceBase, pages, detail, tier) {
       }
     }
     await doc.transform(prune({keepAttributes: true, keepSolidTextures: true}));
-    await optimizeTextures(doc, images);
+    await optimizeTextures(doc, images, tier);
     const originalScene = doc.getRoot().getDefaultScene() || doc.getRoot().listScenes()[0];
     const copy = mergeDocuments(output, doc);
     const copiedScene = copy.get(originalScene);

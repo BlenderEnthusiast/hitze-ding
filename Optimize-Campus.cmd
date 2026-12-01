@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set "stratum_optimizer=%~dp0tools\campus-overview"
-echo Stratum campus optimizer 1.1.1
+echo Stratum campus optimizer 1.1.2
 echo Using "%stratum_optimizer%\build.mjs"
 where node.exe >nul 2>nul
 if errorlevel 1 goto :node_missing
