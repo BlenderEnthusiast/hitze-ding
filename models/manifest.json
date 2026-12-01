@@ -126,7 +126,7 @@
         {
           "id": "erster Stock",
           "files": [
-            "models/all/C/erster Stock/model.glb"
+            "models/all/C/Erster Stock/model.glb"
           ],
           "bounds": [
             [
@@ -140,7 +140,7 @@
               -99.8385009765625
             ]
           ],
-          "map": "data/maps/C/erster Stock.json"
+          "map": "data/maps/C/Erster Stock.json"
         }
       ]
     },
@@ -169,7 +169,7 @@
         {
           "id": "erster Stock",
           "files": [
-            "models/all/D/erster Stock/model.glb"
+            "models/all/D/Erster Stock/model.glb"
           ],
           "bounds": [
             [
@@ -183,7 +183,7 @@
               -115.04260063171387
             ]
           ],
-          "map": "data/maps/D/erster Stock.json"
+          "map": "data/maps/D/Erster Stock.json"
         }
       ]
     },
@@ -212,7 +212,7 @@
         {
           "id": "erster Stock",
           "files": [
-            "models/all/E/erster Stock/model.glb"
+            "models/all/E/Erster Stock/model.glb"
           ],
           "bounds": [
             [
@@ -226,7 +226,7 @@
               -85.511227626459
             ]
           ],
-          "map": "data/maps/E/erster Stock.json"
+          "map": "data/maps/E/Erster Stock.json"
         }
       ]
     },
