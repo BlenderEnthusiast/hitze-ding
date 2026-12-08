@@ -31,15 +31,24 @@ async function initialize() {
   }
   function select(scope,sensor=null) {
     state.scope=scope;state.sensor=sensor;state.hover=null;
+    $('people').hidden=!viewer?.crowd||Boolean(scope.building||scope.floor||scope.room);
     viewer?.setScope(scope,sensor,visible);buildOutliner();requestRender();ensureHistory();
     requestAnimationFrame(()=>{$('inspector-scroll').scrollTop=0;});
   }
-  try {viewer=new Viewer($('scene'),catalog,sensors,config,s=>select({building:s.building,floor:s.floor},s));viewer.setScope({},null,visible);}
+  try {viewer=new Viewer($('scene'),catalog,sensors,config,s=>select({building:s.building,floor:s.floor},s),()=>state.live?Date.now():state.time,zone);viewer.setScope({},null,visible);}
   catch(e){
     const canvas=$('scene'),replacement=canvas.cloneNode();canvas.replaceWith(replacement);
     viewer=new FloorPlanViewer(replacement,catalog,sensors,config,s=>select({building:s.building,floor:s.floor},s),f=>select({building:f.building,floor:f.id}));
     viewer.setScope({},null,visible);
   }
+  const peopleButton=$('people');
+  peopleButton.hidden=!viewer.crowd;
+  peopleButton.addEventListener('click',()=>{
+    viewer.crowd.enabled=!viewer.crowd.enabled;
+    peopleButton.classList.toggle('active',viewer.crowd.enabled);
+    peopleButton.setAttribute('aria-pressed',String(viewer.crowd.enabled));
+    viewer.dirty=true;
+  });
   function toggleVisibility(keys) {
     const turnOn=keys.every(k=>visible.get(k)===false);for(const k of keys)visible.set(k,turnOn);
     viewer?.setScope(state.scope,state.sensor,visible);buildOutliner();requestRender();

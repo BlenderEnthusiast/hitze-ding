@@ -4,6 +4,8 @@ import {GLTFLoader} from '../vendor/three/addons/loaders/GLTFLoader.js';
 import {ROOT} from './data.js';
 import {daylightMode,deviceLandscapeTier,readDaylight,loadReflectionSky,loadBakedScene,SurfaceDaylight} from './daylight.js';
 import {prepareLandscape} from './landscape.js';
+import {CampusCrowd} from './campus-crowd.js';
+import {CampusBackdrop} from './campus-backdrop.js';
 import {ramp} from './field.js';
 import {FloorOverlays,legend} from './overlays.js';
 import {CAMERA_DURATION_MS,WHEEL_SENSITIVITY,easeInOut,dampZoom,wheelPixels,reducedMotion} from './motion.js';
@@ -27,7 +29,7 @@ function dispose(root) {
 }
 
 export class Viewer {
-  constructor(canvas,catalog,sensors,config,onSelect) {
+  constructor(canvas,catalog,sensors,config,onSelect,playhead=Date.now,timeZone=config.timezone||'Europe/Berlin') {
     this.canvas=canvas;this.sensors=sensors;this.config=config;this.onSelect=onSelect;
     this.floors=catalog.buildings.flatMap(b=>b.floors.map(f=>({...f,building:b.id,key:`${b.id}/${f.id}`})));
     this.loaded=new Map();this.pending=new Set();this.failures=new Set();this.desired=new Set();this.mapCache=new Map();
@@ -50,6 +52,9 @@ export class Viewer {
     this.scene.add(new THREE.HemisphereLight(0xe6efff,0x72786a,2.6));
     const sun=new THREE.DirectionalLight(0xfff0dd,3.2);sun.position.set(-15,30,15);this.scene.add(sun);
     const fill=new THREE.DirectionalLight(0xafcfe8,1.5);fill.position.set(20,15,-20);this.scene.add(fill);
+    const tier=deviceLandscapeTier(context,navigator);
+    this.crowd=new CampusCrowd(timeZone,tier,this.scene.children.filter(object=>object.isLight),playhead);
+    this.campusBackdrop=new CampusBackdrop();
     this.markers=new THREE.Group();this.scene.add(this.markers);this.markerObjects=new Map();this.labels=new Map();
     const dot=document.createElement('canvas');dot.width=128;dot.height=128;
     const ctx=dot.getContext('2d');ctx.strokeStyle='#fff';ctx.lineWidth=9;ctx.beginPath();ctx.arc(64,64,42,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(64,64,15,0,Math.PI*2);ctx.fill();
@@ -63,7 +68,7 @@ export class Viewer {
     this.lightTextureLoader=new THREE.TextureLoader();
     this.floorRequests=new Map();this.geometryWarnings=new Map();
     this.daylightReady=false;
-    readDaylight(ROOT,deviceLandscapeTier(context,navigator)).then(async index=>{
+    readDaylight(ROOT,tier).then(async index=>{
       this.daylight=index;
       if(index?.sky) {
         try {index.skyTexture=await loadReflectionSky(index,this.lightTextureLoader);}
@@ -220,6 +225,7 @@ export class Viewer {
         }
         if(request.signal.aborted||daylightMode(this.scope)!=='campus'){dispose(tile);return;}
         group.add(tile);tile.updateMatrixWorld(true);this.dirty=true;
+        if(options[0]===overview?.shared || i===pages.length-1)group.userData.crowdGroundReady=true;
       }
       if(overview)group.userData.overviewReady=true;
     } catch(error) {
@@ -324,11 +330,11 @@ export class Viewer {
   updateValues(values) {
     this.values=values;
     for(const sensor of this.sensors) {
-      const value=values.get(sensor.id),sprite=this.markerObjects.get(sensor.id),label=this.labels.get(sensor.id);
-      sprite.material.color.setHex(colors[value?.status||'offline']);
-
+      const status=values.get(sensor.id)?.status||'offline',sprite=this.markerObjects.get(sensor.id);
+      if(sprite.userData.status!==status) {
+        sprite.userData.status=status;sprite.material.color.setHex(colors[status]);this.dirty=true;
+      }
     }
-    this.dirty=true;
   }
   clearMap() {this.overlays.clear();}
   updateMap(metric) {
@@ -407,17 +413,32 @@ export class Viewer {
   }
   loop(now=performance.now()) {
     this.advanceMotion(now);
-    this.controls.update();if(!this.dirty)return;
-    this.camera.updateMatrixWorld();this.scene.updateMatrixWorld(true);
-    const w=this.canvas.clientWidth,h=this.canvas.clientHeight,forward=this.camera.getWorldDirection(new THREE.Vector3());
-    for(const [id,sprite] of this.markerObjects) {
-      const label=this.labels.get(id);if(!sprite.visible){label.hidden=true;continue;}
-      const depth=sprite.position.clone().sub(this.camera.position).dot(forward);
-      const size=this.camera.isPerspectiveCamera?depth*2*Math.tan(THREE.MathUtils.degToRad(20))*27/Math.max(1,h):(this.camera.top-this.camera.bottom)/this.camera.zoom*27/Math.max(1,h);
-      sprite.scale.setScalar(Math.max(.03,size));
-
+    this.controls.update();
+    if(document.hidden)return;
+    const campus=daylightMode(this.scope)==='campus' && this.landscape?.visible && this.landscape.userData.crowdGroundReady;
+    if(this.dirty)this.camera.updateMatrixWorld();
+    const crowdChanged=this.crowd.update(now,campus,this.camera,this.dirty);
+    if(!this.dirty&&!crowdChanged)return;
+    if(this.dirty) {
+      this.campusBackdrop.valid=false;
+      this.scene.updateMatrixWorld(true);
+      const h=this.canvas.clientHeight,forward=this.camera.getWorldDirection(new THREE.Vector3());
+      for(const [id,sprite] of this.markerObjects) {
+        const label=this.labels.get(id);if(!sprite.visible){label.hidden=true;continue;}
+        const depth=sprite.position.clone().sub(this.camera.position).dot(forward);
+        const size=this.camera.isPerspectiveCamera?depth*2*Math.tan(THREE.MathUtils.degToRad(20))*27/Math.max(1,h):(this.camera.top-this.camera.bottom)/this.camera.zoom*27/Math.max(1,h);
+        sprite.scale.setScalar(Math.max(.03,size));
+      }
     }
-    this.renderer.render(this.scene,this.camera);this.dirty=false;
+    if(this.campusBackdrop.valid) {
+      this.campusBackdrop.restore(this.renderer);
+    } else {
+      this.renderer.render(this.scene,this.camera);
+      if(!this.dirty&&this.crowd.mesh?.visible)this.campusBackdrop.capture(this.renderer);
+    }
+    this.crowd.draw(this.renderer,this.camera);
+    if(!this.crowd.mesh?.visible&&this.campusBackdrop.target)this.campusBackdrop.release();
+    this.dirty=false;
     if(!this.campusReadyMeasured && this.landscape?.userData.overviewReady && this.landscape.visible &&
        daylightMode(this.scope)==='campus' && !this.pending.size && !this.failures.size) {
       this.campusReadyMeasured=true;

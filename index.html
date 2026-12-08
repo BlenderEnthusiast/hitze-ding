@@ -30,6 +30,7 @@
           <span id="scope-breadcrumb" class="muted ellipsis">All buildings</span>
           <span class="bar-spacer"></span>
           <select id="overlay" title="Spatial estimates on all visible floors" aria-label="Floor overlay"><option value="off">Overlay off</option><option value="temperature">Temperature map</option><option value="humidity">Humidity map</option></select>
+          <button id="people" class="small active" aria-label="Show simulated campus pedestrians" aria-pressed="true" title="Simulated pedestrians · follows the timeline" hidden>People</button>
           <button id="frame" class="small" title="Frame the visible scene (Home)">Frame</button>
         </div>
         <div id="viewport">
@@ -51,7 +52,7 @@
           <button id="snap" class="small" title="Snap the playhead to ruler ticks" aria-pressed="false">Snap</button>
           <button id="live" class="live active" title="Follow the current time"><span class="status-dot"></span>LIVE</button>
         </div>
-        <div class="transport"><div><button id="step-back" class="icon-button" aria-label="Step backward">‹</button><button id="play" class="icon-button" aria-label="Play history">▷</button><button id="step-forward" class="icon-button" aria-label="Step forward">›</button><select id="speed" aria-label="Playback speed"><option value="60">60×</option><option value="3600" selected>3600×</option><option value="86400">86400×</option></select></div><span id="playhead-label">—</span><span id="range-label" class="muted"></span></div>
+        <div class="transport"><div><button id="step-back" class="icon-button" aria-label="Step backward">‹</button><button id="play" class="icon-button" aria-label="Play history">▷</button><button id="step-forward" class="icon-button" aria-label="Step forward">›</button><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="60">60×</option><option value="3600" selected>3600×</option><option value="86400">86400×</option></select></div><span id="playhead-label">—</span><span id="range-label" class="muted"></span></div>
         <div class="timeline-canvas-wrap"><canvas id="timeline" tabindex="0" aria-label="Timeline: click or drag to choose a time, scroll to zoom"></canvas></div>
         <div class="timeline-footer"><span><i class="line-key"></i>Temperature history<span class="footer-gap"></span><i class="line-key humidity"></i>Relative humidity</span><span id="timeline-source">Waiting for readings</span></div>
       </section>

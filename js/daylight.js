@@ -60,6 +60,14 @@ export async function readDaylight(root, tier = 'low') {
   return {...index, base, overview};
 }
 
+// Static hosts may return either the .gz file or its decoded body.
+export async function decodeStaticGzip(bytes, signal) {
+  const header = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+  if (header[0] !== 0x1f || header[1] !== 0x8b) return bytes;
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'), {signal});
+  return new Response(stream).arrayBuffer();
+}
+
 // The baker embeds all glTF textures. Large GLBs travel in ordinary static
 // files and are assembled directly in one buffer before glTF parsing.
 async function readBakedBytes(spec, base, signal) {
@@ -73,12 +81,7 @@ async function readBakedBytes(spec, base, signal) {
   if (spec.files.length === 1) {
     bytes = await read(spec.files[0]);
     if (spec.transport === 'gzip') {
-      // Hosts may serve .gz as a file or transparently decode it with Content-Encoding.
-      const header = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
-      if (header[0] === 0x1f && header[1] === 0x8b) {
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'), {signal});
-        bytes = await new Response(stream).arrayBuffer();
-      }
+      bytes = await decodeStaticGzip(bytes, signal);
     }
   } else {
     const joined = new Uint8Array(spec.bytes);
