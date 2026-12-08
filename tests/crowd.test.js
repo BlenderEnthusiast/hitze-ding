@@ -4,7 +4,7 @@ import {gunzipSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
 import {CampusClock, DAY_START, DAY_END, readCampusDay, sampleActor} from '../js/crowd-day.js';
 
-const file = gunzipSync(readFileSync(new URL('../models/crowd/campus-day-v1.bin.gz', import.meta.url)));
+const file = gunzipSync(readFileSync(new URL('../models/crowd/campus-schule-v2.bin.gz', import.meta.url)));
 const day = readCampusDay(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
 const t = (h, m) => h * 3600 + m * 60;
 function count(second, tier = 2) {
@@ -85,11 +85,46 @@ test('every walking track has strictly increasing distance and shared endpoints 
   for (const joint of day.joint) assert.ok(joint < day.bones);
 });
 
+test('the selected Schule character retains every skin influence and the full source clip timing', () => {
+  assert.equal(day.source.mesh, 'Mesh_0.002');
+  assert.equal(day.source.armature, 'Armature.001');
+  assert.deepEqual(day.source.actions, ['walking', 'talking']);
+  assert.deepEqual(day.clipSeconds, [22 / 24, 264 / 24]);
+  assert.ok(Math.abs(day.stride - 1.05) < .000001);
+  const vertices = day.position.length / 3;
+  assert.equal(day.weight.length, vertices * 8);
+  assert.equal(day.joint.length, day.weight.length);
+  assert.equal(day.uv.length, vertices * 2);
+  assert.ok(day.index.every(index => index < vertices));
+  let usesMoreThanFour = false;
+  for (let vertex = 0; vertex < vertices; vertex++) {
+    const weights = day.weight.subarray(vertex * 8, (vertex + 1) * 8);
+    assert.equal(weights.reduce((a, b) => a + b, 0), 65535);
+    usesMoreThanFour ||= weights[4] > 0;
+  }
+  assert.ok(usesMoreThanFour);
+  const actor = day.actors.find(a => a.group >= 0);
+  const arrival = DAY_START + day.visits[actor.visits[0] * 2] + actor.arrival;
+  const first = {}, repeated = {}, halfway = {};
+  sampleActor(day, actor, arrival + 30, first);
+  sampleActor(day, actor, arrival + 41, repeated);
+  sampleActor(day, actor, arrival + 35.5, halfway);
+  assert.equal(first.frameA, repeated.frameA);
+  assert.equal(first.frameB, repeated.frameB);
+  assert.ok(Math.abs(first.mix - repeated.mix) < 1e-8);
+  assert.notEqual(first.frameA, halfway.frameA);
+  const legacy = gunzipSync(readFileSync(new URL('../models/crowd/campus-day-v1.bin.gz', import.meta.url)));
+  const older = readCampusDay(legacy.buffer.slice(legacy.byteOffset, legacy.byteOffset + legacy.byteLength));
+  assert.equal(older.version, 1);
+  assert.ok(sampleActor(older, older.actors[0], t(9,36), {}));
+});
+
 test('the 3D crowd loads once, stops for a paused playhead and hides in indoor views or at night', async tcase => {
   const {CampusCrowd} = await import('../js/campus-crowd.js');
-  const {PerspectiveCamera, Vector3} = await import('../vendor/three/three.module.js');
-  const compressed = readFileSync(new URL('../models/crowd/campus-day-v1.bin.gz', import.meta.url));
+  const {PerspectiveCamera, Vector3, TextureLoader, Texture, SRGBColorSpace} = await import('../vendor/three/three.module.js');
+  const compressed = readFileSync(new URL('../models/crowd/campus-schule-v2.bin.gz', import.meta.url));
   const fetch = tcase.mock.method(globalThis, 'fetch', async () => new Response(compressed));
+  const textures = tcase.mock.method(TextureLoader.prototype, 'loadAsync', async () => new Texture());
   const original = globalThis.document;
   globalThis.document = {hidden:false};
   tcase.after(() => { if (original === undefined) delete globalThis.document; else globalThis.document = original; });
@@ -100,6 +135,8 @@ test('the 3D crowd loads once, stops for a paused playhead and hides in indoor v
   camera.lookAt(new Vector3(12,0,-70));
   camera.updateMatrixWorld();
   await crowd.load();
+  assert.equal(crowd.mesh.material.map.colorSpace, SRGBColorSpace);
+  assert.equal(crowd.mesh.geometry.getAttribute('jointWeight1').itemSize, 4);
   assert.ok(crowd.update(0,true,camera,true));
   assert.ok(crowd.mesh.count > 70);
   const originalCount = crowd.mesh.count;
@@ -117,4 +154,5 @@ test('the 3D crowd loads once, stops for a paused playhead and hides in indoor v
   assert.ok(crowd.update(1300,true,camera,false));
   assert.equal(crowd.mesh.visible,false);
   assert.equal(fetch.mock.callCount(),1);
+  assert.equal(textures.mock.callCount(),1);
 });

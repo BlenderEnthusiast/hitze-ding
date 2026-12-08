@@ -25,11 +25,12 @@ export function readCampusDay(buffer) {
   if (size.getUint32(0) !== 0x53465031) throw new Error('Unrecognized campus crowd file');
   const bytes = size.getUint32(4, true);
   const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 8, bytes)));
-  if (meta.version !== 1 || meta.start !== DAY_START || meta.end !== DAY_END) throw new Error('Unexpected crowd timetable');
+  if (![1, 2].includes(meta.version) || meta.start !== DAY_START || meta.end !== DAY_END) throw new Error('Unexpected crowd timetable');
   const types = {position: Int16Array, normal: Int8Array, joint: Uint8Array, material: Uint8Array,
-    index: Uint16Array, poses: Int16Array, points: Int16Array, visits: Uint16Array};
+    weight: Uint16Array, uv: Uint16Array, index: Uint16Array, poses: Int16Array, points: Int16Array, visits: Uint16Array};
   const day = {...meta};
   for (const [name, Type] of Object.entries(types)) {
+    if (!meta.sections[name]) continue;
     const [offset, count] = meta.sections[name];
     day[name] = new Type(buffer, 8 + bytes + offset, count);
   }
@@ -90,8 +91,9 @@ export function sampleActor(day, actor, second, out) {
   const dwell = day.visits[visit * 2 + 1], leave = actor.arrival + dwell;
   if (elapsed >= leave + actor.departure) return false;
   const [walk, talk] = day.clips;
-  const scale = actor.scale, stride = .868 * scale;
-  const talkCycles = actor.phase + Math.max(0, elapsed - actor.arrival) * (.46 + actor.phase * .08);
+  const scale = actor.scale, stride = (day.stride ?? .868) * scale;
+  const talkRate = day.clipSeconds ? 1 / day.clipSeconds[1] : .46 + actor.phase * .08;
+  const talkCycles = actor.phase + Math.max(0, elapsed - actor.arrival) * talkRate;
   const outgoing = elapsed >= leave;
   out.talking = elapsed >= actor.arrival && !outgoing;
   if (out.talking) {
@@ -117,7 +119,7 @@ export function sampleActor(day, actor, second, out) {
       out.mix = f;
     } else if (outgoing && time < blend) {
       out.yaw = turn(actor.face, out.yaw, time / blend);
-      const endCycle = actor.phase + dwell * (.46 + actor.phase * .08);
+      const endCycle = actor.phase + dwell * talkRate;
       out.frameA = walk + Math.floor((endCycle % 1) * talk);
       out.mix = time / blend;
     }

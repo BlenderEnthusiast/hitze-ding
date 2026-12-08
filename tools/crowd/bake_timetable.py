@@ -9,7 +9,7 @@ import random
 import struct
 import sys
 
-ASSET = Path(__file__).resolve().parents[2] / "models/crowd/campus-day-v1.bin.gz"
+ASSET = Path(__file__).resolve().parents[2] / "models/crowd/campus-schule-v2.bin.gz"
 WINDOWS = (
     (("07:30", "19:00"),),  # A few people stay after school.
     (("07:30", "16:20"),),  # Regular school traffic.

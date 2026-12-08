@@ -9,44 +9,75 @@ const jackets = [
   [.43,.26,.12], [.20,.15,.28], [.13,.17,.19], [.40,.40,.34],
 ];
 
-function buildMesh(day, capacity) {
+function buildMesh(day, capacity, texture) {
+  const weighted = Boolean(day.weight);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(day.position, v => v * .001), 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(day.normal, 3, true));
-  geometry.setAttribute('jointIndex', new THREE.BufferAttribute(day.joint, 1));
-  geometry.setAttribute('isJacket', new THREE.BufferAttribute(Uint8Array.from(day.material, v => Number(v === 0)), 1));
-  const colors = new Float32Array(day.material.length * 3);
-  day.material.forEach((v, i) => colors.set(day.palette[v], i * 3));
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  if (weighted) {
+    // Two vec4 attributes preserve all seven influences in the selected mesh.
+    for (let group = 0; group < 2; group++) {
+      const joints = new Uint8Array(day.position.length / 3 * 4);
+      const weights = new Uint16Array(joints.length);
+      for (let vertex = 0; vertex < joints.length / 4; vertex++) {
+        const first = vertex * 8 + group * 4;
+        joints.set(day.joint.subarray(first, first + 4), vertex * 4);
+        weights.set(day.weight.subarray(first, first + 4), vertex * 4);
+      }
+      geometry.setAttribute('jointIndex' + group, new THREE.BufferAttribute(joints, 4));
+      geometry.setAttribute('jointWeight' + group, new THREE.BufferAttribute(weights, 4, true));
+    }
+    geometry.setAttribute('uv', new THREE.BufferAttribute(day.uv, 2, true));
+  } else {
+    geometry.setAttribute('jointIndex', new THREE.BufferAttribute(day.joint, 1));
+    geometry.setAttribute('isJacket', new THREE.BufferAttribute(Uint8Array.from(day.material, v => Number(v === 0)), 1));
+    const colors = new Float32Array(day.material.length * 3);
+    day.material.forEach((v, i) => colors.set(day.palette[v], i * 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   geometry.setIndex(new THREE.BufferAttribute(day.index, 1));
 
-  // Each rigid part in the original Blender mesh has a single bone. Three
-  // RGBA pixels encode a bone's affine transform at one sampled clip frame.
+  // Three RGBA pixels encode one bone's affine transform. All people share
+  // the same sampled clips, with independent frame indices and interpolation.
   const table = new THREE.DataTexture(Float32Array.from(day.poses, v => v / 8192),
     day.bones * 3, day.clips[0] + day.clips[1], THREE.RGBAFormat, THREE.FloatType);
   table.needsUpdate = true;
   const frames = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage);
-  const clothing = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('clipFrames', frames);
-  geometry.setAttribute('jacketColor', clothing);
-  const material = new THREE.MeshLambertMaterial({vertexColors: true});
+  if (!weighted) geometry.setAttribute('jacketColor', new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  const material = new THREE.MeshLambertMaterial({vertexColors: !weighted, map: texture ?? null});
+  material.customProgramCacheKey = () => weighted ? 'campus-weighted-person' : 'campus-rigid-person';
   material.onBeforeCompile = shader => {
     shader.uniforms.crowdPoses = {value: table};
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `
       #include <common>
       uniform highp sampler2D crowdPoses;
-      attribute float jointIndex;
+      ${weighted ? `attribute vec4 jointIndex0, jointIndex1;
+      attribute vec4 jointWeight0, jointWeight1;` : `attribute float jointIndex;
       attribute float isJacket;
+      attribute vec3 jacketColor;`}
       attribute vec3 clipFrames;
-      attribute vec3 jacketColor;
       vec4 boneRow(int column) {
         return mix(texelFetch(crowdPoses, ivec2(column, int(clipFrames.x)), 0),
                    texelFetch(crowdPoses, ivec2(column, int(clipFrames.y)), 0), clipFrames.z);
-      }`)
-      .replace('#include <color_vertex>', '#include <color_vertex>\n vColor.xyz = mix(vColor.xyz, jacketColor, isJacket);')
+      }
+      ${weighted ? `mat3x4 boneTransform(float index) {
+        int first = int(index) * 3;
+        return mat3x4(boneRow(first), boneRow(first + 1), boneRow(first + 2));
+      }
+      mat3x4 skinTransform() {
+        mat3x4 skin = mat3x4(0.0);
+        for (int i = 0; i < 4; i++) {
+          if (jointWeight0[i] > 0.0) skin += boneTransform(jointIndex0[i]) * jointWeight0[i];
+          if (jointWeight1[i] > 0.0) skin += boneTransform(jointIndex1[i]) * jointWeight1[i];
+        }
+        return skin;
+      }` : ''}`)
+      .replace('#include <color_vertex>', weighted ? '#include <color_vertex>' : '#include <color_vertex>\n vColor.xyz = mix(vColor.xyz, jacketColor, isJacket);')
       .replace('#include <beginnormal_vertex>', `
-        int joint = int(jointIndex) * 3;
-        vec4 rowX = boneRow(joint), rowY = boneRow(joint + 1), rowZ = boneRow(joint + 2);
+        ${weighted ? `mat3x4 skin = skinTransform();
+        vec4 rowX = skin[0], rowY = skin[1], rowZ = skin[2];` : `int joint = int(jointIndex) * 3;
+        vec4 rowX = boneRow(joint), rowY = boneRow(joint + 1), rowZ = boneRow(joint + 2);`}
         vec3 objectNormal = vec3(dot(rowX.xyz, normal), dot(rowY.xyz, normal), dot(rowZ.xyz, normal));`)
       .replace('#include <begin_vertex>', `
         vec4 rest = vec4(position, 1.0);
@@ -82,18 +113,24 @@ export class CampusCrowd {
 
   async load() {
     this.loading = true;
+    let texture;
     try {
-      const url = new URL('../models/crowd/campus-day-v1.bin.gz', import.meta.url);
+      const url = new URL('../models/crowd/campus-schule-v2.bin.gz', import.meta.url);
       const response = await fetch(url);
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const day = readCampusDay(await decodeStaticGzip(await response.arrayBuffer()));
+      if (day.texture) {
+        texture = await new THREE.TextureLoader().loadAsync(new URL(day.texture, url).href);
+        texture.colorSpace = THREE.SRGBColorSpace;
+      }
       this.actors = day.actors.filter(actor => actor.tier <= this.tier);
       this.poses = this.actors.map(() => ({}));
       this.seated = new Uint8Array(1 + Math.max(...this.actors.map(actor => actor.group)));
-      this.mesh = buildMesh(day, this.actors.length);
+      this.mesh = buildMesh(day, this.actors.length, texture);
       this.scene.add(this.mesh);
       this.day = day;
     } catch (error) {
+      texture?.dispose();
       this.retryAt = performance.now() + 60000;
       console.warn('Campus pedestrians unavailable:', error);
     } finally {
@@ -141,10 +178,15 @@ export class CampusCrowd {
                          -sin,0,cos,pose.z, 0,0,0,1);
       mesh.setMatrixAt(count, this.transform);
       // A person who arrives first waits until someone else joins their circle.
-      if (pose.talking && seated[actor.group] < 2) clipFrames.setXYZ(count, 0, 0, 0);
+      if (pose.talking && seated[actor.group] < 2) {
+        const idle = this.day.idleFrame ?? 0;
+        clipFrames.setXYZ(count, idle, idle, 0);
+      }
       else clipFrames.setXYZ(count, pose.frameA, pose.frameB, pose.mix);
-      const color = jackets[actor.jacket];
-      jacketColor.setXYZ(count, color[0], color[1], color[2]);
+      if (jacketColor) {
+        const color = jackets[actor.jacket];
+        jacketColor.setXYZ(count, color[0], color[1], color[2]);
+      }
       count++;
     }
     const wasVisible = mesh.visible;
@@ -153,7 +195,7 @@ export class CampusCrowd {
     if (count) {
       mesh.instanceMatrix.needsUpdate = true;
       clipFrames.needsUpdate = true;
-      jacketColor.needsUpdate = true;
+      if (jacketColor) jacketColor.needsUpdate = true;
     }
     return wasVisible || mesh.visible;
   }
